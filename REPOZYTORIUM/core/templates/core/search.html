@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Szukaj - Aquapark System{% endblock %}
+
+{% block content %}
+
+<div style="background: var(--c-highlight-mid); padding: 80px 0; margin-top: -30px; text-align: center;">
+    <div style="max-width: 800px; margin: 0 auto; padding: 0 20px;">
+        <h1 style="color: white; margin-bottom: 30px;">Czego szukasz?</h1>
+        
+        <form method="get" style="position: relative;">
+            <input type="text" name="q" value="{{ query }}" placeholder="Wpisz frazę (np. cennik, sauna)..." 
+                   style="width: 100%; padding: 20px 30px; border-radius: 50px; border: none; font-size: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); outline: none; box-sizing: border-box;">
+            <button type="submit" style="position: absolute; right: 10px; top: 10px; height: calc(100% - 20px); border-radius: 40px; border: none; background: var(--c-highlight-dark); color: white; padding: 0 30px; font-weight: bold; cursor: pointer;">
+                Szukaj
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="content-section">
+    
+    {% if query %}
+        <h2 style="margin-bottom: 30px; color: var(--c-text-secondary);">
+            Wyniki wyszukiwania dla: <span style="color: var(--c-highlight-dark);">"{{ query }}"</span>
+        </h2>
+
+        {% if results %}
+            <div class="search-results-list">
+                {% for result in results %}
+                <a href="{{ result.url }}" class="search-item">
+                    <div class="search-icon">
+                        {% if result.type == 'news' %}📰{% elif result.type == 'job' %}💼{% else %}📄{% endif %}
+                    </div>
+                    <div class="search-content">
+                        <span class="search-type 
+                            {% if result.type == 'news' %}type-news{% elif result.type == 'job' %}type-job{% else %}type-page{% endif %}">
+                            {% if result.type == 'news' %}Aktualność
+                            {% elif result.type == 'job' %}Praca
+                            {% else %}Strona{% endif %}
+                        </span>
+                        
+                        <h3>{{ result.title }}</h3>
+                        
+                        {% if result.content %}
+                            <p>{{ result.content|striptags|truncatechars:150 }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="search-arrow">&rarr;</div>
+                </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 60px; color: var(--c-text-secondary); background: #f9f9f9; border-radius: 12px;">
+                <span style="font-size: 40px; display: block; margin-bottom: 10px;">🔍</span>
+                Nic nie znaleziono. Spróbuj wpisać inne słowo kluczowe.
+            </div>
+        {% endif %}
+
+    {% else %}
+        <div style="text-align: center; padding: 40px; color: var(--c-text-secondary);">
+            Wpisz powyżej frazę, aby przeszukać aktualności, oferty pracy i strony informacyjne.
+        </div>
+    {% endif %}
+
+</div>
+
+<style>
+    .search-results-list {
+        display: flex; flex-direction: column; gap: 20px;
+    }
+
+    .search-item {
+        display: flex;
+        align-items: center;
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        text-decoration: none;
+        color: inherit;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        border: 1px solid #f0f0f0;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .search-item:hover {
+        transform: translateX(10px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        border-color: var(--c-highlight-light);
+    }
+
+    .search-icon {
+        font-size: 30px;
+        width: 60px;
+        height: 60px;
+        background: #f8f9fa;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        margin-right: 25px;
+        flex-shrink: 0;
+    }
+
+    .search-content { flex: 1; }
+    
+    .search-type {
+        font-size: 10px; text-transform: uppercase; font-weight: bold; 
+        padding: 3px 8px; border-radius: 4px; display: inline-block; margin-bottom: 5px;
+    }
+    .type-news { background: #e3f2fd; color: #0d47a1; }
+    .type-job { background: #e8f5e9; color: #1b5e20; }
+    .type-page { background: #fff3e0; color: #e65100; }
+
+    .search-content h3 { margin: 5px 0; color: var(--c-text-main); font-size: 20px; }
+    .search-content p { margin: 0; color: var(--c-text-secondary); font-size: 14px; }
+
+    .search-arrow {
+        color: var(--c-highlight-mid);
+        font-weight: bold;
+        font-size: 20px;
+        padding-left: 20px;
+    }
+</style>
+
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'email_templates/base_email.html' %}
+
+{% block content %}
+    <h2 style="color: #28a745; margin-top: 0;">Witaj w Aquaparku! 👋</h2>
+    <p>Dziękujemy za rejestrację w naszym systemie. Twoje konto jest już aktywne.</p>
+    
+    <div style="background-color: #f8f9fa; padding: 15px; border-left: 4px solid #28a745; margin: 20px 0;">
+        <p style="margin: 0; font-weight: bold; color: #555;">Szczegóły Twojego konta:</p>
+        <p style="margin: 5px 0 0;">Login (E-mail): <strong>{{ email }}</strong></p>
+        <p style="margin: 5px 0 0;">Hasło: <strong>{{ password }}</strong></p>
+    </div>
+    
+    <p>Życzymy udanych wizyt i wspaniałej zabawy na naszych basenach!</p>
+{% endblock %}

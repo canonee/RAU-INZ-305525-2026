@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Atrakcje - Aquapark System{% endblock %}
+
+{% block content %}
+
+<div style="background: var(--c-highlight-mid); padding: 60px 0 100px 0; margin-top: -30px; position: relative; z-index: 1;">
+    <div class="content-section" style="padding-bottom: 0;">
+        <h1 style="color: white; font-size: 48px; margin: 0;">Nasze Atrakcje</h1>
+        <p style="color: var(--c-highlight-light); font-size: 20px; margin-top: 10px;">Odkryj wszystkie strefy relaksu i zabawy.</p>
+    </div>
+</div>
+
+<div class="content-section" style="margin-top: -60px; position: relative; z-index: 5;">
+
+    <div class="attraction-row">
+        <div class="attr-img" style="background-image: url('https://images.unsplash.com/photo-1556742046-806e8acd1a3a?auto=format&fit=crop&w=800&q=80');"></div>
+        <div class="attr-content">
+            <span class="badge bg-blue">Start</span>
+            <h2>Strefa Wejścia</h2>
+            <p>Tu zaczyna się Twoja przygoda. Profesjonalna obsługa i wszystko, czego potrzebujesz.</p>
+            <ul>
+                <li><strong>Kasy biletowe:</strong> 10 stanowisk obsługi oraz biletomaty.</li>
+                <li><strong>Sklep z akcesoriami:</strong> Zapomniałeś klapek lub stroju? Kupisz u nas marki Speedo, Arena i inne.</li>
+                <li><strong>Szatnie:</strong> Elektroniczny system szafek otwieranych "zegarkiem".</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="attraction-row reverse">
+        <div class="attr-img" style="background-image: url('https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=800&q=80');"></div>
+        <div class="attr-content">
+            <span class="badge bg-green">Sport i Zabawa</span>
+            <h2>Strefa Basenowa</h2>
+            <p>Serce aquaparku. Niezależnie czy trenujesz, czy bawisz się z rodziną - to miejsce dla Ciebie.</p>
+            <ul>
+                <li><strong>Basen Sportowy:</strong> Pełnowymiarowy (25m), 6 torów, temperatura 27°C.</li>
+                <li><strong>Basen Rekreacyjny (Wew.):</strong> Rwąca rzeka, sztuczna fala, bicze wodne.</li>
+                <li><strong>Basen Zewnętrzny:</strong> Całoroczny basen z podgrzewaną wodą i leżakami.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="attraction-row">
+        <div class="attr-img" style="background-image: url('https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=800&q=80');"></div>
+        <div class="attr-content">
+            <span class="badge bg-red">Relaks +18</span>
+            <h2>Strefa Saunarium</h2>
+            <p>Strefa ciszy i poprawnego saunowania. Zregeneruj ciało i umysł.</p>
+            <ul>
+                <li><strong>Sauny Suche (Fińskie):</strong> Temperatury od 90°C do 110°C. Ceremonie zapachowe.</li>
+                <li><strong>Sauny Parowe:</strong> Wysoka wilgotność, idealna na drogi oddechowe.</li>
+                <li><strong>Grota Solna:</strong> Mikroklimat morski w sercu miasta.</li>
+                <li><strong>Schładzanie:</strong> Studnia lodowa, wiadra bosmana i baseny zimne.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="attraction-row reverse">
+        <div class="attr-img" style="background-image: url('https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=800&q=80');"></div>
+        <div class="attr-content">
+            <span class="badge bg-purple">Wellness</span>
+            <h2>Strefa SPA</h2>
+            <p>Ekskluzywne zabiegi dla najbardziej wymagających.</p>
+            <ul>
+                <li><strong>Sauna Ganbanyoku:</strong> Japońska sauna skalna na płytach z krzemionki wulkanicznej.</li>
+                <li><strong>Gabinet Masażu:</strong> Masaże klasyczne, relaksacyjne i orientalne.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="attraction-row">
+        <div class="attr-img" style="background-image: url('https://images.unsplash.com/photo-1550966871-3ed3c6226759?auto=format&fit=crop&w=800&q=80');"></div>
+        <div class="attr-content">
+            <span class="badge bg-orange">Jedzenie</span>
+            <h2>Strefa Gastronomiczna</h2>
+            <p>Zgłodniałeś po pływaniu? Zapraszamy do naszych punktów.</p>
+            <ul>
+                <li><strong>Restauracja "AquaSmak":</strong> Obiady domowe, pizza i zdrowe sałatki.</li>
+                <li><strong>Mokry Bar:</strong> Drinki i przekąski dostępne bez wychodzenia z wody!</li>
+            </ul>
+        </div>
+    </div>
+
+     <div class="attraction-row reverse">
+        <div class="attr-img" style="background-image: url('https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&w=800&q=80');"></div>
+        <div class="attr-content">
+            <span class="badge" style="background-color: var(--c-text-secondary);">Infrastruktura</span>
+            <h2>Strefa Parkingowa</h2>
+            <p>Wygodny dojazd i dużo miejsca dla Twojego auta.</p>
+            <ul>
+                <li><strong>Parking Podziemny:</strong> 200 miejsc, monitorowany 24h. Pierwsze 3h gratis dla klientów.</li>
+                <li><strong>Miejsca dla rodzin:</strong> Szersze miejsca blisko wejścia.</li>
+                <li><strong>Stacje ładowania EV:</strong> Naładuj elektryka podczas relaksu.</li>
+            </ul>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .attraction-row {
+        display: flex;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        margin-bottom: 50px;
+        min-height: 400px;
+    }
+
+    .attr-img {
+        flex: 1;
+        background-size: cover;
+        background-position: center;
+        min-height: 300px;
+    }
+
+    .attr-content {
+        flex: 1;
+        padding: 50px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .attr-content h2 { margin-top: 15px; font-size: 32px; color: var(--c-text-main); }
+    .attr-content p { color: var(--c-text-secondary); line-height: 1.6; font-size: 16px; }
+    .attr-content ul { margin-top: 20px; list-style: none; padding: 0; }
+    .attr-content li { margin-bottom: 10px; padding-left: 25px; position: relative; color: #555; }
+    .attr-content li::before {
+        content: '✔'; position: absolute; left: 0; color: var(--c-highlight-dark); font-weight: bold;
+    }
+
+    /* Klasa odwracająca kolejność (Tekst - Zdjęcie) */
+    .reverse { flex-direction: row-reverse; }
+
+    @media (max-width: 900px) {
+        .attraction-row, .reverse { flex-direction: column; }
+        .attr-img { height: 250px; flex: none; }
+        .attr-content { padding: 30px; }
+    }
+</style>
+
+{% endblock %}

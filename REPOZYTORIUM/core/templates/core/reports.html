@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ page_title }}</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        /* Navbar (taki sam jak wszędzie) */
+        .navbar { background-color: #343a40; padding: 10px 20px; border-radius: 4px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; color: white;}
+        .navbar a { color: #f2f2f2; text-decoration: none; padding: 10px 16px; margin-right: 5px; }
+        .navbar a.active { background-color: #007bff; border-radius: 4px; }
+        
+        /* Sekcje */
+        .section-box { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 30px; }
+        h2 { margin-top: 0; color: #495057; border-bottom: 2px solid #eee; padding-bottom: 10px; font-size: 22px; }
+        h3 { color: #6c757d; font-size: 18px; margin-bottom: 15px; }
+
+        /* Grid dla wykresów */
+        .charts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .chart-card { background: #fff; border: 1px solid #eee; padding: 15px; border-radius: 6px; }
+        .chart-container { position: relative; height: 250px; width: 100%; }
+
+        /* KPI Cards (duże liczby) */
+        .kpi-row { display: flex; gap: 20px; margin-bottom: 20px; }
+        .kpi-card { flex: 1; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 8px; text-align: center; }
+        .kpi-card.green { background: linear-gradient(135deg, #2af598 0%, #009efd 100%); }
+        .kpi-card.red { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); }
+        .kpi-value { font-size: 36px; font-weight: bold; display: block; }
+        .kpi-label { font-size: 14px; opacity: 0.9; }
+
+        /* Formularze */
+        .control-panel { display: flex; gap: 15px; align-items: center; background: #e9ecef; padding: 15px; border-radius: 6px; margin-bottom: 20px; }
+        select, input[type="date"] { padding: 8px; border-radius: 4px; border: 1px solid #ccc; }
+        button { padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-blue { background-color: #007bff; color: white; }
+        .btn-green { background-color: #28a745; color: white; }
+        
+        .pdf-options label { margin-right: 15px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <div class="navbar">
+            <div>
+                <a href="{% url 'home' %}">🏠 Home</a>
+                <a href="{% url 'buy_tickets' %}">🎫 Bilety</a>
+                <a href="{% url 'pos_panel' %}">🖥️ POS</a>
+                <a href="{% url 'reports' %}" class="active">📊 Raporty</a>
+            </div>
+            <div>
+                {% if logged_in_user %} {{ logged_in_user.email }} {% endif %}
+            </div>
+        </div>
+
+        <div class="section-box">
+            <h2>📄 Generator Raportów PDF</h2>
+            <form action="{% url 'generate_report_pdf' %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="period_type" value="{{ current_period_type }}">
+                <input type="hidden" name="date_ref" value="{{ current_date_ref }}">
+
+                <div class="pdf-options" style="margin-bottom: 15px;">
+                    <p>Wybierz sekcje do dołączenia:</p>
+                    <label><input type="checkbox" name="report_sections" value="total_stats" checked> Statystyki Łączne</label>
+                    <label><input type="checkbox" name="report_sections" value="sales_stats" checked> Sprzedaż i Finanse (Okres)</label>
+                    <label><input type="checkbox" name="report_sections" value="ticket_details" checked> Szczegóły Biletów (Strefy/Typy)</label>
+                    <label><input type="checkbox" name="report_sections" value="maintenance_stats"> Prace Serwisowe</label>
+                </div>
+                <button type="submit" class="btn-green">⬇️ Pobierz Raport PDF</button>
+            </form>
+        </div>
+
+        <div class="section-box">
+            <h2>🌍 Statystyki Łączne (Od początku)</h2>
+            <div class="kpi-row">
+                <div class="kpi-card">
+                    <span class="kpi-value">{{ data.total_users }}</span>
+                    <span class="kpi-label">Użytkowników Systemu</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-value">{{ data.total_staff }}</span>
+                    <span class="kpi-label">Pracowników</span>
+                </div>
+                <div class="kpi-card green">
+                    <span class="kpi-value">{{ data.newsletter_total }}</span>
+                    <span class="kpi-label">Subskrybentów Newslettera</span>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>Płeć Użytkowników</h3>
+                    <div class="chart-container"><canvas id="genderChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Wiek Użytkowników</h3>
+                    <div class="chart-container"><canvas id="ageChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Newsletter (Podział)</h3>
+                    <div class="chart-container"><canvas id="newsChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-box">
+            <h2>📅 Statystyki Okresowe</h2>
+            
+            <form method="get" class="control-panel">
+                <label>Typ okresu:</label>
+                <select name="period_type" onchange="this.form.submit()">
+                    <option value="week" {% if current_period_type == 'week' %}selected{% endif %}>Tygodniowy</option>
+                    <option value="month" {% if current_period_type == 'month' %}selected{% endif %}>Miesięczny</option>
+                    <option value="year" {% if current_period_type == 'year' %}selected{% endif %}>Roczny</option>
+                </select>
+                
+                <label>Data odniesienia:</label>
+                <input type="date" name="date_ref" value="{{ current_date_ref }}">
+                
+                <button type="submit" class="btn-blue">Filtruj</button>
+                <span style="margin-left: auto; font-weight: bold;">Zakres: {{ data.period_label }}</span>
+            </form>
+
+            <div class="kpi-row">
+                <div class="kpi-card green">
+                    <span class="kpi-value">{{ data.period_tickets_count }}</span>
+                    <span class="kpi-label">Sprzedanych Biletów</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-value">{{ data.revenue_actual|floatformat:2 }} zł</span>
+                    <span class="kpi-label">Przychód Rzeczywisty</span>
+                </div>
+                <div class="kpi-card" style="background: #6c757d;">
+                    <span class="kpi-value">{{ data.revenue_theoretical|floatformat:2 }} zł</span>
+                    <span class="kpi-label">Przychód Teoretyczny (Bez promocji)</span>
+                </div>
+            </div>
+
+            <div class="charts-grid" style="grid-template-columns: repeat(2, 1fr);">
+                <div class="chart-card">
+                    <h3>Bilety wg Stref</h3>
+                    <div class="chart-container"><canvas id="zoneChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Bilety wg Taryfy</h3>
+                    <div class="chart-container"><canvas id="typeChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Kanał Sprzedaży</h3>
+                    <div class="chart-container"><canvas id="channelChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3>Pracownik Sprzedaży</h3>
+                    <div style="height: 250px; display: flex; align-items: center; justify-content: center; background: #eee; color: #777;">
+                        (Funkcjonalność w budowie)
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px;">Prace Serwisowe</h3>
+            <div style="display: flex; gap: 20px;">
+                <div class="kpi-card red" style="flex: 0 0 200px;">
+                    <span class="kpi-value">{{ data.maintenance_days }}</span>
+                    <span class="kpi-label">Dni Wyłączeń</span>
+                </div>
+                <div class="chart-card" style="flex: 1;">
+                    <h3>Wyłączenia wg Stref (Liczba)</h3>
+                    <div class="chart-container" style="height: 150px;"><canvas id="maintChart"></canvas></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const colors = ['#007bff', '#28a745', '#ffc107', '#dc3545', '#17a2b8', '#6610f2'];
+
+        // --- CHARTY ŁĄCZNE ---
+        new Chart(document.getElementById('genderChart'), {
+            type: 'pie',
+            data: {
+                labels: JSON.parse('{{ gender_labels_json|safe }}'),
+                datasets: [{ data: JSON.parse('{{ gender_data_json|safe }}'), backgroundColor: colors }]
+            }
+        });
+        new Chart(document.getElementById('ageChart'), {
+            type: 'pie',
+            data: {
+                labels: JSON.parse('{{ age_labels_json|safe }}'),
+                datasets: [{ data: JSON.parse('{{ age_data_json|safe }}'), backgroundColor: colors }]
+            }
+        });
+        new Chart(document.getElementById('newsChart'), {
+            type: 'pie',
+            data: {
+                labels: ['Klienci (Sub)', 'Klienci (Bez sub)', 'Goście (Sub)'],
+                datasets: [{ data: JSON.parse('{{ news_data_json|safe }}'), backgroundColor: ['#28a745', '#6c757d', '#17a2b8'] }]
+            }
+        });
+
+        // --- CHARTY OKRESOWE ---
+        new Chart(document.getElementById('zoneChart'), {
+            type: 'bar',
+            data: {
+                labels: JSON.parse('{{ zone_labels_json|safe }}'),
+                datasets: [{ label: 'Ilość', data: JSON.parse('{{ zone_data_json|safe }}'), backgroundColor: '#007bff' }]
+            }
+        });
+        new Chart(document.getElementById('typeChart'), {
+            type: 'bar',
+            data: {
+                labels: JSON.parse('{{ type_labels_json|safe }}'),
+                datasets: [{ label: 'Ilość', data: JSON.parse('{{ type_data_json|safe }}'), backgroundColor: '#ffc107' }]
+            }
+        });
+        new Chart(document.getElementById('channelChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Online', 'POS (Kasa)'],
+                datasets: [{ label: 'Ilość', data: JSON.parse('{{ channel_data_json|safe }}'), backgroundColor: ['#17a2b8', '#6610f2'] }]
+            }
+        });
+        new Chart(document.getElementById('maintChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Basen', 'Sauna', 'SPA'],
+                datasets: [{ label: 'Liczba wyłączeń', data: JSON.parse('{{ maint_zone_data_json|safe }}'), backgroundColor: '#dc3545' }]
+            },
+            options: { indexAxis: 'y' } // Poziomy wykres
+        });
+    </script>
+</body>
+</html>

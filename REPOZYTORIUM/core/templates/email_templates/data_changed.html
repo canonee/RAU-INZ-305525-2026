@@ -1,0 +1,28 @@
+{% extends 'email_templates/base_email.html' %}
+
+{% block content %}
+    <h2 style="color: #ffc107; margin-top: 0;">Zmiana danych konta 📝</h2>
+    <p>Witaj,</p>
+    <p>Informujemy, że dane przypisane do Twojego konta uległy zmianie. Poniżej przedstawiamy szczegóły:</p>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Pole</th>
+                <th>Stara wartość</th>
+                <th>Nowa wartość</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for key, values in changes.items %}
+            <tr>
+                <td><strong>{{ key }}</strong></td>
+                <td style="color: #dc3545; text-decoration: line-through;">{{ values.old }}</td>
+                <td style="color: #28a745; font-weight: bold;">{{ values.new }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p style="font-size: 14px; color: #777;">Jeżeli to Ty dokonałeś tych zmian, możesz zignorować tę wiadomość. W przeciwnym razie skontaktuj się z nami natychmiast.</p>
+{% endblock %}

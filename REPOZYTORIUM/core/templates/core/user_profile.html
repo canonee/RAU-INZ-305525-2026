@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+
+{% block title %}Profil Użytkownika - Aquapark System{% endblock %}
+
+{% block content %}
+
+<div style="background: var(--c-highlight-mid); padding: 60px 0 100px 0; margin-top: -30px; color: white;">
+    <div class="content-section" style="padding-bottom: 0; display: flex; align-items: center; gap: 30px;">
+        <div style="width: 80px; height: 80px; background: white; color: var(--c-highlight-mid); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: bold;">
+            {{ user.first_name|first }}
+        </div>
+        <div>
+            <h1 style="margin: 0; font-size: 36px;">Cześć, {{ user.first_name }}!</h1>
+            <p style="opacity: 0.9; margin: 5px 0 0 0;">Oto Twoje centrum dowodzenia.</p>
+        </div>
+    </div>
+</div>
+
+<div class="content-section" style="margin-top: -60px; position: relative; z-index: 5;">
+    
+    <div class="profile-grid">
+        
+        <div class="profile-sidebar">
+            <div class="info-card">
+                <h3 style="margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 15px;">👤 Moje Dane</h3>
+                
+                {% if messages %}
+                    {% for message in messages %}
+                        <div style="padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 13px; 
+                            background: {% if message.tags == 'success' %}#d4edda{% else %}#f8d7da{% endif %};
+                            color: {% if message.tags == 'success' %}#155724{% else %}#721c24{% endif %};">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <div id="view-mode">
+                    <div class="user-details">
+                        <p><strong>Imię i nazwisko:</strong><br> {{ user.first_name }} {{ user.last_name }}</p>
+                        <p><strong>Email:</strong><br> {{ user.email }}</p>
+                        <p><strong>Telefon:</strong><br> {{ user.phone_number|default:"-" }}</p>
+                        <p><strong>Płeć:</strong><br> {{ user.get_gender_display|default:"-" }}</p>
+                        <p><strong>Wiek:</strong><br> {{ user.get_age_range_display|default:"-" }}</p>
+                    </div>
+                    <div style="margin-top: 30px; display: flex; flex-direction: column; gap: 10px;">
+                        <button onclick="toggleEditMode()" class="btn-outline">✏️ Edytuj dane</button>
+                        <a href="{% url 'change_password' %}" class="btn-outline">🔐 Zmień hasło</a>
+                        {% if user.role != 'client' %}
+                            <a href="{% url 'management' %}" class="btn-outline btn-admin">⚙️ Panel Zarządzania</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <form method="post" id="edit-mode" style="display:none;" class="edit-form">
+                    {% csrf_token %}
+                    <div class="form-group-sm">
+                        <label>Imię</label>
+                        <input type="text" name="first_name" value="{{ user.first_name }}" required>
+                    </div>
+                    <div class="form-group-sm">
+                        <label>Nazwisko</label>
+                        <input type="text" name="last_name" value="{{ user.last_name }}" required>
+                    </div>
+                    <div class="form-group-sm">
+                        <label>Telefon</label>
+                        <input type="text" name="phone_number" value="{{ user.phone_number|default:'' }}">
+                    </div>
+                    <div class="form-group-sm">
+                        <label>Płeć</label>
+                        <select name="gender">
+                            <option value="">Wybierz...</option>
+                            {% for code, label in gender_choices %}
+                                <option value="{{ code }}" {% if user.gender == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group-sm">
+                        <label>Wiek</label>
+                        <select name="age_range">
+                            <option value="">Wybierz...</option>
+                            {% for code, label in age_choices %}
+                                <option value="{{ code }}" {% if user.age_range == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group-sm" style="margin: 15px 0;">
+                        <label style="display:flex; align-items:center; gap:8px; font-weight:normal; cursor:pointer;">
+                            <input type="checkbox" name="newsletter_consent" {% if is_subscribed %}checked{% endif %}>
+                            Zapisz do newslettera
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-primary" style="width: 100%; margin-bottom: 5px;">💾 Zapisz</button>
+                    <button type="button" onclick="toggleEditMode()" class="btn-outline">Anuluj</button>
+                </form>
+
+            </div>
+        </div>
+
+        <div class="profile-main">
+            
+            <h2 class="section-title">🎫 Aktywne Bilety</h2>
+            {% if tickets %}
+                {% for ticket in tickets %}
+                    {% if ticket.status == 'active' or ticket.status == 'inside' %}
+                    <div class="ticket-card active-ticket">
+                        <div class="ticket-left">
+                            <div class="ticket-status 
+                                {% if ticket.status == 'inside' %}status-inside{% else %}status-active{% endif %}">
+                                {{ ticket.get_status_display }}
+                            </div>
+                            <h3>{{ ticket.get_zone_display }}</h3>
+                            
+                            <div class="ticket-info">
+                                <span>📅 {{ ticket.date|date:"d.m.Y" }}</span>
+                                <span>⏰ {{ ticket.start_time|time:"H:i" }}</span>
+                                <span>⏱️ {{ ticket.get_duration_display }}</span>
+                                <span>🏷️ <strong>{{ ticket.get_ticket_type_display }}</strong></span>
+                            </div>
+                            
+                            <div class="ticket-code">Kod: <strong>{{ ticket.ticket_code }}</strong></div>
+                        </div>
+                        <div class="ticket-right">
+                            <a href="{% url 'download_ticket' ticket.id %}" class="btn-action btn-pdf">📥 PDF</a>
+                            {% if ticket.status == 'active' %}
+                                <a href="{% url 'cancel_ticket' ticket.id %}" class="btn-action btn-cancel" onclick="return confirm('Czy na pewno chcesz anulować ten bilet?');">Anuluj</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                <p style="color: var(--c-text-secondary);">Nie masz nadchodzących wizyt.</p>
+                <a href="{% url 'buy_tickets' %}" class="btn-primary">Kup bilet teraz</a>
+            {% endif %}
+
+            <h2 class="section-title" style="margin-top: 60px; color: var(--c-text-secondary);">📜 Historia Wizyt</h2>
+            <div class="history-list">
+                {% for ticket in tickets %}
+                    {% if ticket.status != 'active' and ticket.status != 'inside' %}
+                    <div class="ticket-card history-ticket">
+                        <div class="ticket-left">
+                            <h4 style="margin: 0;">{{ ticket.get_zone_display }} <small>({{ ticket.date|date:"d.m.Y" }})</small></h4>
+                            <span class="status-badge status-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+                            <div style="font-size: 12px; color: #888; margin-top: 3px;">
+                                {{ ticket.get_ticket_type_display }} | {{ ticket.duration }}
+                            </div>
+                        </div>
+                        <div class="ticket-right" style="font-size: 14px; color: #999;">
+                            {{ ticket.price }} PLN
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function toggleEditMode() {
+        const viewMode = document.getElementById('view-mode');
+        const editMode = document.getElementById('edit-mode');
+        
+        if (viewMode.style.display === 'none') {
+            viewMode.style.display = 'block';
+            editMode.style.display = 'none';
+        } else {
+            viewMode.style.display = 'none';
+            editMode.style.display = 'block';
+        }
+    }
+</script>
+
+<style>
+    .profile-grid { display: grid; grid-template-columns: 300px 1fr; gap: 40px; }
+
+    .user-details p { margin-bottom: 15px; color: var(--c-text-secondary); font-size: 15px; }
+    .user-details strong { color: var(--c-text-main); display: block; margin-bottom: 2px; }
+
+    .btn-outline {
+        display: block; text-align: center;
+        border: 1px solid #ddd; background: white; color: var(--c-text-main);
+        padding: 10px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;
+        text-decoration: none; font-size: 14px; width: 100%; box-sizing: border-box;
+    }
+    .btn-outline:hover { border-color: var(--c-highlight-mid); color: var(--c-highlight-mid); }
+    .btn-admin { border-color: var(--s-red); color: var(--s-red); }
+    .btn-admin:hover { background: var(--s-red); color: white; }
+
+    .section-title { font-size: 24px; margin-bottom: 20px; color: var(--c-text-main); border-left: 5px solid var(--c-highlight-dark); padding-left: 15px; }
+
+    /* Formularz edycji */
+    .form-group-sm { margin-bottom: 12px; }
+    .form-group-sm label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #666; }
+    .form-group-sm input[type="text"], .form-group-sm select {
+        width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; box-sizing: border-box;
+    }
+
+    /* Karta Biletu */
+    .ticket-card {
+        background: white; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        margin-bottom: 20px; display: flex; overflow: hidden; border: 1px solid #f0f0f0; transition: transform 0.2s;
+    }
+    .ticket-card.active-ticket { border-left: 5px solid var(--s-green); }
+    .ticket-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+
+    .ticket-left { flex: 1; padding: 25px; position: relative; }
+    .ticket-right { 
+        width: 100px; background: #f9f9f9; 
+        display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px;
+        border-left: 2px dashed #ddd;
+    }
+
+    .ticket-status {
+        position: absolute; top: 15px; right: 15px;
+        font-size: 10px; font-weight: bold; text-transform: uppercase; padding: 4px 8px; border-radius: 4px; color: white;
+    }
+    .status-active { background: var(--s-green); }
+    .status-inside { background: var(--s-blue); animation: pulse 2s infinite; }
+    
+    .ticket-info { display: flex; gap: 20px; color: var(--c-text-secondary); margin: 10px 0; font-size: 14px; flex-wrap: wrap; }
+    .ticket-code { font-family: monospace; font-size: 16px; color: var(--c-text-main); background: #eee; display: inline-block; padding: 2px 8px; border-radius: 4px; }
+
+    .btn-action { font-size: 12px; font-weight: bold; padding: 8px 12px; border-radius: 4px; text-decoration: none; display: block; width: 60px; text-align: center; }
+    .btn-pdf { background: var(--c-highlight-dark); color: white; }
+    .btn-cancel { background: #ffebee; color: var(--s-red); }
+    .btn-cancel:hover { background: var(--s-red); color: white; }
+
+    /* Historia */
+    .history-ticket { opacity: 0.7; min-height: auto; align-items: center; padding: 0; }
+    .history-ticket .ticket-left { padding: 15px 25px; }
+    .history-ticket .ticket-right { background: transparent; border: none; width: auto; padding-right: 25px; }
+    
+    .status-badge { font-size: 11px; padding: 2px 6px; border-radius: 4px; color: white; font-weight: bold; }
+    .status-completed { background: var(--s-grey); }
+    .status-cancelled { background: var(--s-red); }
+
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+
+    @media (max-width: 900px) {
+        .profile-grid { grid-template-columns: 1fr; }
+        .ticket-info { flex-direction: column; gap: 5px; }
+    }
+</style>
+
+{% endblock %}

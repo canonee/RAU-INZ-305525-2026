@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: DejaVu Sans, sans-serif; font-size: 12px; }
+        h1 { color: #007bff; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+        h2 { background-color: #f0f0f0; padding: 5px; margin-top: 20px; border-left: 5px solid #28a745; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f8f9fa; font-weight: bold; }
+        .meta { font-size: 10px; color: #666; text-align: right; margin-bottom: 20px; }
+        .summary-box { padding: 10px; background: #eef; border: 1px solid #ccf; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="meta">
+        Wygenerowano: {{ generated_at|date:"d.m.Y H:i" }} przez {{ generated_by }}
+    </div>
+
+    <h1>Raport Operacyjny Aquaparku</h1>
+    <div class="summary-box">
+        <strong>Okres raportu:</strong> {{ data.period_label }}<br>
+        <strong>Zakres dat:</strong> {{ data.start_date|date:"d.m.Y" }} - {{ data.end_date|date:"d.m.Y" }}
+    </div>
+
+    {% if 'total_stats' in sections %}
+    <h2>1. Statystyki Łączne (Lifetime)</h2>
+    <table>
+        <tr><th>Metryka</th><th>Wartość</th></tr>
+        <tr><td>Zarejestrowani Użytkownicy</td><td>{{ data.total_users }}</td></tr>
+        <tr><td>Personel</td><td>{{ data.total_staff }}</td></tr>
+        <tr><td>Baza Newslettera</td><td>{{ data.newsletter_total }}</td></tr>
+    </table>
+    
+    <h3>Struktura Użytkowników</h3>
+    <table>
+        <thead><tr><th>Grupa</th><th>Liczba</th></tr></thead>
+        <tbody>
+            {% for k, v in data.age_data.items %}
+            <tr><td>Wiek: {{ k }}</td><td>{{ v }}</td></tr>
+            {% endfor %}
+            {% for k, v in data.gender_data.items %}
+            <tr><td>Płeć: {{ k }}</td><td>{{ v }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    {% if 'sales_stats' in sections %}
+    <h2>2. Sprzedaż i Finanse (Okresowe)</h2>
+    <table>
+        <tr><th>Wskaźnik</th><th>Wynik</th></tr>
+        <tr><td>Sprzedane Bilety</td><td>{{ data.period_tickets_count }}</td></tr>
+        <tr><td>Przychód Rzeczywisty</td><td>{{ data.revenue_actual|floatformat:2 }} PLN</td></tr>
+        <tr><td>Przychód Teoretyczny (bez promocji)</td><td>{{ data.revenue_theoretical|floatformat:2 }} PLN</td></tr>
+    </table>
+    {% endif %}
+
+    {% if 'ticket_details' in sections %}
+    <h2>3. Szczegóły Sprzedaży</h2>
+    <table style="width: 100%;">
+        <tr>
+            <td style="vertical-align: top; width: 33%;">
+                <strong>Wg Stref:</strong><br>
+                <ul>
+                {% for k, v in data.zone_data.items %}
+                    <li>{{ k }}: {{ v }}</li>
+                {% endfor %}
+                </ul>
+            </td>
+            <td style="vertical-align: top; width: 33%;">
+                <strong>Wg Taryfy:</strong><br>
+                <ul>
+                {% for k, v in data.type_data.items %}
+                    <li>{{ k }}: {{ v }}</li>
+                {% endfor %}
+                </ul>
+            </td>
+            <td style="vertical-align: top; width: 33%;">
+                <strong>Wg Kanału:</strong><br>
+                <ul>
+                {% for k, v in data.channel_data.items %}
+                    <li>{{ k }}: {{ v }}</li>
+                {% endfor %}
+                </ul>
+            </td>
+        </tr>
+    </table>
+    {% endif %}
+
+    {% if 'maintenance_stats' in sections %}
+    <h2>4. Prace Serwisowe</h2>
+    <p>Łączna liczba dni wyłączeń w okresie: <strong>{{ data.maintenance_days }}</strong></p>
+    <table>
+        <tr><th>Strefa</th><th>Dni wyłączenia</th></tr>
+        {% for k, v in data.maint_zone_data.items %}
+        <tr><td>{{ k }}</td><td>{{ v }}</td></tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+    
+    <div style="margin-top: 50px; text-align: center; color: #999; font-size: 10px;">
+        Dokument wygenerowany automatycznie przez System Zarządzania Aquaparkiem.
+    </div>
+</body>
+</html>

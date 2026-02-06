@@ -1,0 +1,124 @@
+/* core/static/core/css/management.css */
+
+.management-container {
+    width: 100%;
+    max-width: 1920px;
+    margin: 0 auto;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+    gap: 30px;
+}
+
+/* Moduły (Karty) */
+.mgmt-module {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    padding: 25px;
+    border: 1px solid #e9ecef;
+}
+
+.module-header {
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.module-header h2 {
+    margin: 0;
+    font-size: 18px;
+    color: #333;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Tabele */
+.mgmt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.mgmt-table th {
+    text-align: left;
+    padding: 10px;
+    background: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    color: #495057;
+}
+
+.mgmt-table td {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.mgmt-table tr:hover {
+    background-color: #fcfcfc;
+}
+
+/* Formularze Inline */
+.inline-input {
+    padding: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 80px;
+}
+
+.btn-small {
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.btn-blue { background: #007bff; color: white; }
+.btn-green { background: #28a745; color: white; }
+.btn-red { background: #dc3545; color: white; }
+.btn-gray { background: #6c757d; color: white; }
+
+/* Sekcja Szybkich Akcji (CMS) */
+.cms-actions {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.action-card {
+    flex: 1;
+    min-width: 120px;
+    background: #f1f3f5;
+    padding: 20px;
+    text-align: center;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #333;
+    transition: 0.2s;
+    border: 1px solid #dee2e6;
+}
+.action-card:hover {
+    background: #e9ecef;
+    transform: translateY(-2px);
+}
+.action-icon { font-size: 24px; display: block; margin-bottom: 5px; }
+
+/* Formularze wertykalne */
+.form-row { margin-bottom: 15px; }
+.form-row label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 13px; }
+.form-row input, .form-row select, .form-row textarea {
+    width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px; box-sizing: border-box;
+}
+
+/* Responsywność */
+@media (max-width: 768px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+}

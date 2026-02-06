@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}O Spółce - Aquapark System{% endblock %}
+
+{% block content %}
+
+<div class="page-header-bg" style="background-image: url('https://images.unsplash.com/photo-1560179707-f14e90ef3dab?auto=format&fit=crop&w=1920&q=80');">
+    <div class="header-overlay">
+        <h1>O Nas</h1>
+        <p>Tworzymy fale radości od 2015 roku.</p>
+    </div>
+</div>
+
+<div class="content-section" style="margin-top: -60px; position: relative; z-index: 5;">
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number" style="color: var(--c-highlight-dark);">1.5M+</div>
+            <div class="stat-label">Zadowolonych Gości</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" style="color: var(--s-green);">3500m²</div>
+            <div class="stat-label">Lustra Wody</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" style="color: var(--s-orange);">8</div>
+            <div class="stat-label">Rodzajów Saun</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" style="color: var(--s-purple);">10</div>
+            <div class="stat-label">Lat Doświadczenia</div>
+        </div>
+    </div>
+
+    <div class="about-content-box">
+        <div class="about-text">
+            <h2 style="color: var(--c-text-main); margin-top: 0;">Nasza Misja</h2>
+            <p>
+                Aquapark System to jeden z najnowocześniejszych kompleksów rekreacyjno-sportowych w regionie. 
+                Naszą misją jest promowanie zdrowego stylu życia poprzez aktywność fizyczną w wodzie oraz 
+                zapewnienie najwyższego standardu wypoczynku w naszych strefach Saunarium i SPA.
+            </p>
+            <p>
+                Zatrudniamy ponad 50 wykwalifikowanych pracowników – od ratowników WOPR, przez techników dbających o jakość wody, 
+                aż po certyfikowanych saunamistrzów i masażystów. Bezpieczeństwo i higiena są dla nas absolutnym priorytetem, 
+                dlatego woda w naszych nieckach jest badana 4 razy na dobę przez niezależne laboratoria.
+            </p>
+        </div>
+        <div class="about-image" style="background-image: url('https://images.unsplash.com/photo-1585822735502-393282eb1bf3?auto=format&fit=crop&w=800&q=80');"></div>
+    </div>
+
+    <div style="margin-top: 80px; text-align: center;">
+        <h2 style="font-size: 32px; margin-bottom: 40px;">Poznaj nasz zarząd</h2>
+        <div class="board-grid">
+            <div class="board-member">
+                <div class="member-avatar">👨‍💼</div>
+                <h3>Jan Kowalski</h3>
+                <span>Prezes Zarządu</span>
+            </div>
+            <div class="board-member">
+                <div class="member-avatar">👩‍💼</div>
+                <h3>Anna Nowak</h3>
+                <span>Dyrektor Operacyjny</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    /* Wspólny styl dla headerów podstron */
+    .page-header-bg {
+        height: 400px;
+        width: 100%;
+        background-size: cover;
+        background-position: center;
+        position: relative;
+        margin-top: -30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: white;
+    }
+    .header-overlay {
+        background: rgba(0, 85, 130, 0.6);
+        padding: 40px;
+        border-radius: 12px;
+        backdrop-filter: blur(2px);
+    }
+    .header-overlay h1 { font-size: 48px; margin: 0; text-transform: uppercase; letter-spacing: 2px; }
+    .header-overlay p { font-size: 20px; margin-top: 10px; opacity: 0.9; }
+
+    /* Statystyki */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 30px;
+        margin-bottom: 60px;
+    }
+    .stat-card {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        text-align: center;
+        transition: transform 0.3s;
+    }
+    .stat-card:hover { transform: translateY(-5px); }
+    .stat-number { font-size: 42px; font-weight: 800; margin-bottom: 5px; }
+    .stat-label { color: var(--c-text-secondary); font-weight: bold; text-transform: uppercase; font-size: 12px; letter-spacing: 1px; }
+
+    /* Tekst + Zdjęcie */
+    .about-content-box {
+        display: flex;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+    .about-text { flex: 1; padding: 60px; font-size: 18px; line-height: 1.8; color: var(--c-text-secondary); }
+    .about-image { flex: 1; background-size: cover; background-position: center; min-height: 400px; }
+
+    /* Zarząd */
+    .board-grid { display: flex; justify-content: center; gap: 60px; flex-wrap: wrap; }
+    .board-member { text-align: center; }
+    .member-avatar {
+        width: 120px; height: 120px;
+        background: var(--c-highlight-light);
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 50px;
+        margin: 0 auto 20px auto;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .board-member h3 { margin: 0; color: var(--c-text-main); }
+    .board-member span { color: var(--c-highlight-dark); font-weight: bold; font-size: 14px; }
+
+    @media (max-width: 900px) {
+        .about-content-box { flex-direction: column; }
+        .about-image { height: 300px; }
+    }
+</style>
+{% endblock %}

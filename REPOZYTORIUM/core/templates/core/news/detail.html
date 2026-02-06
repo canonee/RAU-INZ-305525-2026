@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }} - Aquapark System{% endblock %}
+
+{% block content %}
+
+<div class="article-header">
+    {% if article.thumbnail %}
+        <div class="article-bg" style="background-image: url('{{ article.thumbnail.url }}');"></div>
+        <div class="article-overlay"></div>
+    {% else %}
+        <div class="article-bg" style="background-color: var(--c-highlight-mid);"></div>
+    {% endif %}
+    
+    <div class="article-title-container">
+        <span class="badge bg-blue">Aktualności</span>
+        <h1>{{ article.title }}</h1>
+        <div class="article-meta">
+            📅 Opublikowano: {{ article.created_at|date:"d E Y" }} &nbsp;|&nbsp; ✍️ Autor: {{ article.author.first_name|default:"Admin" }}
+        </div>
+    </div>
+</div>
+
+<div class="content-section">
+    <div class="article-content-wrapper">
+        
+        <div class="article-body">
+            {{ article.content|linebreaks }}
+        </div>
+
+        <div style="margin-top: 50px; text-align: center;">
+            <a href="{% url 'news_list' %}" class="btn-primary" style="background: white; color: var(--c-text-main); border: 2px solid #eee;">
+                &larr; Wróć do listy aktualności
+            </a>
+        </div>
+
+        {% if logged_in_user.role == 'admin' or logged_in_user.role == 'manager' %}
+        <div style="margin-top: 60px; padding-top: 30px; border-top: 2px dashed #eee; text-align: center;">
+            <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #999; font-weight: bold; margin-bottom: 15px;">Strefa Administratora</p>
+            
+            <form action="{% url 'delete_news' article.id %}" method="post" onsubmit="return confirm('Czy na pewno chcesz trwale usunąć ten artykuł?');">
+                {% csrf_token %}
+                <button type="submit" style="background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; padding: 12px 25px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; max-width: 300px; transition: 0.2s;">
+                    🗑️ Usuń artykuł
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<style>
+    .article-header {
+        position: relative;
+        height: 400px;
+        margin-top: -30px; /* Pod header */
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 60px;
+        color: white;
+        text-align: center;
+    }
+    
+    .article-bg {
+        position: absolute; top:0; left:0; width:100%; height:100%;
+        background-size: cover; background-position: center;
+        z-index: 1;
+    }
+    
+    .article-overlay {
+        position: absolute; top:0; left:0; width:100%; height:100%;
+        background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.8));
+        z-index: 2;
+    }
+
+    .article-title-container {
+        position: relative;
+        z-index: 5;
+        max-width: 1000px;
+        padding: 0 20px;
+    }
+    
+    .article-title-container h1 { font-size: 48px; margin: 15px 0; text-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+    .article-meta { font-size: 16px; opacity: 0.9; }
+
+    .article-content-wrapper {
+        max-width: 800px; /* Wąska kolumna dla lepszej czytelności */
+        margin: -40px auto 0 auto;
+        background: white;
+        padding: 60px;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        position: relative;
+        z-index: 10;
+        font-size: 18px;
+        line-height: 1.8;
+        color: #333;
+    }
+
+    .article-body p { margin-bottom: 25px; }
+
+    @media (max-width: 768px) {
+        .article-title-container h1 { font-size: 32px; }
+        .article-content-wrapper { padding: 30px; margin-top: -20px; }
+        .article-header { height: 300px; }
+    }
+</style>
+
+{% endblock %}

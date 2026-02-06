@@ -1,0 +1,590 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Panel Zarządzania - Aquapark System{% endblock %}
+
+{% block content %}
+
+<div style="background: var(--c-highlight-dark); padding: 40px 0 80px 0; margin-top: -30px; color: white;">
+    <div class="content-section" style="padding-bottom: 0; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <span class="badge" style="background: rgba(255,255,255,0.2); margin-bottom: 10px; display: inline-block;">Admin Area</span>
+            <h1 style="margin: 0; font-size: 32px;">Centrum Zarządzania</h1>
+        </div>
+        <div style="text-align: right; opacity: 0.8; font-size: 14px;">
+            Zalogowany jako: <strong>{{ logged_in_user.get_role_display }}</strong><br>
+            {{ now|date:"d.m.Y H:i" }}
+        </div>
+    </div>
+</div>
+
+<div class="content-section" style="margin-top: -60px; position: relative; z-index: 5;">
+    
+    <div class="stats-row">
+        <div class="stat-box">
+            <div class="stat-val">{{ active_visitors }}</div>
+            <div class="stat-label">Osób na obiekcie</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-val">{{ tickets_today }}</div>
+            <div class="stat-label">Sprzedaż dzisiaj</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-val" style="color: {% if low_stock_count > 0 %}#dc3545{% else %}#28a745{% endif %}">
+                {{ low_stock_count }}
+            </div>
+            <div class="stat-label">Alerty Magazynowe</div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+
+        <div class="mgmt-card full-width">
+            <div class="card-header">
+                <h3>🚀 Szybkie Akcje</h3>
+            </div>
+            <div class="cms-actions">
+                <a href="{% url 'add_news' %}" class="action-btn">
+                    <span class="icon">📰</span> Dodaj News
+                </a>
+                <a href="{% url 'add_job' %}" class="action-btn">
+                    <span class="icon">💼</span> Dodaj Ofertę Pracy
+                </a>
+                <a href="{% url 'reports' %}" class="action-btn">
+                    <span class="icon">📊</span> Raport Finansowy
+                </a>
+            </div>
+        </div>
+
+        <div class="mgmt-card">
+            <div class="card-header">
+                <h3>⚙️ Parametry Obiektu</h3>
+            </div>
+            
+            <div class="sub-section">
+                <h4>📅 Wyjątki w godzinach / Wyłączenia</h4>
+                <form action="{% url 'update_daily_hours' %}" method="post" class="mgmt-form">
+                    {% csrf_token %}
+                    <div class="form-row-inline">
+                        <label>Data:</label>
+                        <input type="date" name="date" class="form-control-sm" required value="{{ now|date:'Y-m-d' }}">
+                    </div>
+                    
+                    <div class="form-row-inline" style="margin-top: 10px;">
+                        <input type="time" name="start_hour" class="form-control-sm" placeholder="Od">
+                        <span>-</span>
+                        <input type="time" name="end_hour" class="form-control-sm" placeholder="Do">
+                    </div>
+
+                    <div style="margin-top: 10px; font-size: 13px;">
+                        <strong>Zamknij strefy:</strong><br>
+                        <label><input type="checkbox" name="closed_zones" value="pool"> Basen</label>
+                        <label><input type="checkbox" name="closed_zones" value="sauna"> Sauna</label>
+                        <label><input type="checkbox" name="closed_zones" value="spa"> SPA</label>
+                        <br>
+                        <label style="color: red; font-weight: bold; margin-top:5px; display:block;">
+                            <input type="checkbox" name="is_closed"> Zamknij CAŁY obiekt
+                        </label>
+                    </div>
+
+                    <div class="form-row-inline" style="margin-top: 10px;">
+                        <input type="text" name="reason" placeholder="Powód (np. awaria, święto)..." class="form-control-sm" style="flex:1;">
+                        <button type="submit" class="btn-icon bg-blue" title="Zapisz">💾</button>
+                    </div>
+                </form>
+
+                {% if today_hours %}
+                    <div class="alert-box warning">
+                        <strong>Dziś (obiekt):</strong> {% if today_hours.is_closed %}ZAMKNIĘTE{% else %}{{ today_hours.start_hour|time:"H:i" }} - {{ today_hours.end_hour|time:"H:i" }}{% endif %}
+                        {% if today_hours.reason %}({{ today_hours.reason }}){% endif %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="sub-section">
+                <h4>👥 Limity Stref (Max osób)</h4>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_zones">
+                    
+                    <table class="mgmt-table">
+                        {% for z in zones_cap %}
+                        <tr>
+                            <td>
+                                <strong>
+                                {% if z.zone == 'pool' %}🏊 Basen
+                                {% elif z.zone == 'sauna' %}🔥 Saunarium
+                                {% elif z.zone == 'spa' %}💆‍♀️ SPA
+                                {% else %}{{ z.zone }}{% endif %}
+                                </strong>
+                            </td>
+                            <td>
+                                <input type="number" name="capacity_{{ z.zone }}" value="{{ z.capacity }}" class="form-control-sm" style="width: 80px; text-align: center; font-weight: bold;">
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2">Brak zdefiniowanych stref w bazie.</td></tr>
+                        {% endfor %}
+                    </table>
+                    <button type="submit" class="btn-primary btn-block bg-green" style="margin-top: 10px;">Zapisz Limity</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="mgmt-card">
+            <div class="card-header">
+                <h3>🏷️ Promocje i Rabaty</h3>
+            </div>
+            
+            <div class="sub-section" style="flex: 1; overflow-y: auto; max-height: 250px;">
+                <table class="mgmt-table">
+                    {% for promo in promotions %}
+                    <tr>
+                        <td>
+                            {% if promo.code %}
+                                <strong style="color: var(--s-green);">{{ promo.code }}</strong>
+                            {% else %}
+                                <strong style="color: var(--s-blue);">AUTOMATYCZNA</strong>
+                            {% endif %}
+                            <span class="badge" style="background: #eee;">-{{ promo.discount_percentage }}%</span><br>
+                            <small>{{ promo.start_date|date:"d.m" }} - {{ promo.end_date|date:"d.m.Y" }}</small>
+                        </td>
+                        <td style="text-align: right;">
+                            <form method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete_promo">
+                                <input type="hidden" name="promo_id" value="{{ promo.id }}">
+                                <button type="submit" class="btn-icon bg-red" onclick="return confirm('Usunąć?')">✕</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2" style="text-align:center; color:#999;">Brak aktywnych promocji</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            <div class="sub-section" style="background: #fafafa;">
+                <h4>Dodaj Promocję</h4>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_promo">
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 5px;">
+                        <input type="text" name="name" placeholder="Nazwa (np. Zima)" class="form-control-sm" required>
+                        <input type="text" name="code" placeholder="KOD (opcjonalnie)" class="form-control-sm" style="text-transform: uppercase;">
+                    </div>
+                    <div style="margin-bottom: 5px;">
+                        <input type="number" name="discount" placeholder="Rabat %" class="form-control-sm" style="width: 100%;" min="1" max="99" required>
+                    </div>
+                    
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 5px;">
+                        <div class="form-group-sm">
+                            <label style="font-size:10px;">Od:</label>
+                            <input type="date" name="start_date" class="form-control-sm" required style="width:100%">
+                        </div>
+                        <div class="form-group-sm">
+                            <label style="font-size:10px;">Do:</label>
+                            <input type="date" name="end_date" class="form-control-sm" required style="width:100%">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary btn-block" style="margin-top: 10px;">Dodaj</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="mgmt-card">
+            <div class="card-header">
+                <h3>💵 Cennik Biletów</h3>
+            </div>
+            <form action="{% url 'update_prices' %}" method="post">
+                {% csrf_token %}
+                <div class="scrollable-table-wrapper" style="height: 400px;">
+                    <table class="mgmt-table">
+                        <thead>
+                            <tr>
+                                <th>Bilet</th>
+                                <th>Cena (PLN)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in prices %}
+                            <tr>
+                                <td>
+                                    <div style="font-weight: bold; font-size: 13px;">
+                                        {{ p.get_zone_display }} <span style="color:#666;">{{ p.duration }}</span>
+                                    </div>
+                                    <div style="font-size: 10px; color: var(--c-text-secondary);">
+                                        {{ p.get_ticket_type_display }} | {{ p.get_day_type_display }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <input type="number" step="0.01" name="price_{{ p.id }}" value="{{ p.price|stringformat:'.2f' }}" class="form-control-sm" style="width: 80px;">
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <button type="submit" class="btn-primary btn-block" style="margin-top: 15px;">Zapisz Ceny</button>
+            </form>
+        </div>
+
+        <div class="mgmt-card full-width">
+            <div class="card-header">
+                <h3>👥 Zarządzanie Ludźmi</h3>
+            </div>
+            <div class="split-view">
+                <div style="flex: 1; padding-right: 20px; border-right: 1px solid #eee;">
+                    <h4>Szukaj Klienta</h4>
+                    <form method="get" style="display: flex; gap: 10px; margin-bottom: 15px;">
+                        <input type="text" name="query" placeholder="Email, nazwisko..." class="form-control" value="{{ search_query }}">
+                        <button type="submit" class="btn-primary" style="padding: 0 20px;">🔍</button>
+                    </form>
+                    {% if clients_list %}
+                        <table class="mgmt-table">
+                            {% for c in clients_list %}
+                            <tr>
+                                <td>
+                                    <strong>{{ c.first_name }} {{ c.last_name }}</strong><br>
+                                    <small>{{ c.email }}</small>
+                                </td>
+                                <td style="text-align: right;">
+                                    <form method="post" style="display:inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="reset_password_client">
+                                        <input type="hidden" name="client_id" value="{{ c.id }}">
+                                        <button type="submit" class="btn-icon bg-blue" title="Reset hasła" onclick="return confirm('Zresetować hasło?')">🔑</button>
+                                    </form>
+                                    <form action="{% url 'manage_user' c.id %}" method="post" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" name="action" value="delete" class="btn-icon bg-red" title="Usuń" onclick="return confirm('Usunąć?')">🗑️</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </table>
+                    {% endif %}
+                </div>
+                <div style="flex: 1; padding-left: 20px;">
+                    <h4>Personel</h4>
+                    <div class="scrollable-table-wrapper" style="height: 200px; margin-bottom: 20px;">
+                        <table class="mgmt-table">
+                            {% for s in staff_list %}
+                            <tr>
+                                <td>{{ s.last_name }} {{ s.first_name }}</td>
+                                <td><span class="badge" style="background: #eee; color: #555;">{{ s.get_role_display }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </table>
+                    </div>
+                    <details>
+                        <summary style="cursor: pointer; color: var(--c-highlight-dark); font-weight: bold;">+ Dodaj pracownika</summary>
+                        <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-top: 10px;">
+                            <form action="{% url 'create_staff' %}" method="post">
+                                {% csrf_token %}
+                                {{ staff_form.as_p }}
+                                <button type="submit" class="btn-primary btn-block bg-green" style="margin-top: 10px;">Utwórz</button>
+                            </form>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mgmt-card full-width">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h3>📦 Magazyn i Ewidencja</h3>
+            </div>
+            
+            <div class="split-view">
+                <div style="flex: 2; padding-right: 20px; border-right: 1px solid #eee;">
+                    <div class="scrollable-table-wrapper" style="max-height: 500px;">
+                        <table class="mgmt-table">
+                            <thead>
+                                <tr style="background: #eee;">
+                                    <th>Nazwa</th>
+                                    <th>Kategoria</th>
+                                    <th>Ilość</th>
+                                    <th>Min.</th>
+                                    <th>Status</th>
+                                    <th>Akcje</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in inventory %}
+                                <tr>
+                                    <td style="font-weight: 500;">{{ item.name }}</td>
+                                    <td style="color: #666; font-size: 12px;">{{ item.get_category_display }}</td>
+                                    
+                                    <td style="font-size: 15px;">
+                                        <strong>{{ item.quantity|floatformat:0 }}</strong> {{ item.unit }}
+                                    </td>
+                                    
+                                    <td style="color: #666;">
+                                        {{ item.min_quantity|floatformat:0 }}
+                                    </td>
+                                    
+                                    <td>
+                                        {% if item.quantity <= 0 %}
+                                            <span class="status-pill red">❌ BRAK <br><span style="font-size:9px">Zamówić!</span></span>
+                                        {% elif item.quantity <= item.min_quantity %}
+                                            <span class="status-pill orange">⚠️ NISKI <br><span style="font-size:9px">Uzupełnić</span></span>
+                                        {% else %}
+                                            <span class="status-pill green">✅ OK</span>
+                                        {% endif %}
+                                    </td>
+                                    
+                                    <td>
+                                        <div style="display:flex; gap: 5px;">
+                                            <button type="button" class="btn-icon bg-green" title="Przyjęcie (Dostawa)" 
+                                                onclick="openStockModal('{{ item.id }}', '{{ item.name }}', 'add', '{{ item.unit }}')">
+                                                +
+                                            </button>
+                                            <button type="button" class="btn-icon bg-red" title="Wydanie (Zużycie)"
+                                                onclick="openStockModal('{{ item.id }}', '{{ item.name }}', 'remove', '{{ item.unit }}')">
+                                                -
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="6" style="text-align:center; padding: 20px;">Brak produktów.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div style="flex: 1; padding-left: 20px;">
+                    <h4>Ostatnie operacje</h4>
+                    <div style="font-size: 12px; color: #666;">
+                        {% for log in inventory_logs %}
+                        <div style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                            <div style="display:flex; justify-content:space-between;">
+                                <strong>{{ log.item.name }}</strong>
+                                <span style="color: {% if log.action == 'add' %}green{% else %}red{% endif %}; font-weight:bold;">
+                                    {% if log.action == 'add' %}+{% else %}-{% endif %}{{ log.quantity_changed|floatformat:0 }}
+                                </span>
+                            </div>
+                            <div>{{ log.reason }}</div>
+                            <div style="color: #999; font-size: 10px;">
+                                {{ log.created_at|date:"d.m H:i" }} | {{ log.user.first_name|default:"System" }}
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p>Brak historii.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mgmt-card full-width">
+            <div class="card-header">
+                <h3>🛠️ Przerwy Techniczne</h3>
+            </div>
+            <div style="padding: 20px;">
+                <table class="mgmt-table">
+                    <thead><tr><th>Strefa</th><th>Data Od</th><th>Data Do</th><th>Powód</th></tr></thead>
+                    {% for m in maintenances %}
+                    <tr>
+                        <td><strong>{{ m.get_zone_display }}</strong></td>
+                        <td>{{ m.start_date|date:"d.m.Y" }}</td>
+                        <td>{{ m.end_date|date:"d.m.Y" }}</td>
+                        <td>{{ m.reason }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" style="text-align:center; color:#999; padding:20px;">Wszystkie strefy działają poprawnie.</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div id="stockModal" class="modal-overlay" style="display:none;">
+    <div class="modal-content" style="width: 400px;">
+        <div class="modal-header">
+            <h3 id="modalTitle">Edycja Stanu</h3>
+            <button onclick="closeStockModal()" style="border:none; background:none; cursor:pointer; font-size:20px;">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form action="{% url 'manage_inventory_stock' %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="item_id" id="modalItemId">
+                <input type="hidden" name="operation" id="modalOperation">
+                
+                <p id="modalProductName" style="font-weight:bold; margin-bottom:15px; font-size:16px;"></p>
+                
+                <div class="form-group-sm">
+                    <label>Ilość (<span id="modalUnit"></span>):</label>
+                    <input type="number" name="amount" class="form-control-sm" style="width:100%;" min="0.1" step="0.1" required>
+                </div>
+
+                <div class="form-group-sm" style="margin-top:15px;">
+                    <label>Powód:</label>
+                    <select name="reason_select" id="reasonSelect" class="form-control-sm" style="width:100%; margin-bottom:5px;" onchange="toggleCustomReason(this)">
+                        </select>
+                    <input type="text" name="reason_custom" id="customReason" class="form-control-sm" placeholder="Wpisz własny powód..." style="width:100%; display:none;">
+                </div>
+
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button type="button" onclick="closeStockModal()" class="action-btn" style="padding:10px;">Anuluj</button>
+                    <button type="submit" class="btn-primary" style="flex:1;">Zatwierdź</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openStockModal(id, name, operation, unit) {
+        document.getElementById('stockModal').style.display = 'flex';
+        document.getElementById('modalItemId').value = id;
+        document.getElementById('modalOperation').value = operation;
+        document.getElementById('modalUnit').innerText = unit;
+        
+        const title = operation === 'add' ? "➕ Przyjęcie na stan" : "➖ Wydanie ze stanu";
+        document.getElementById('modalTitle').innerText = title;
+        document.getElementById('modalProductName').innerText = name;
+
+        // Dynamiczne powody
+        const select = document.getElementById('reasonSelect');
+        select.innerHTML = '';
+        const reasons = operation === 'add' 
+            ? ["Dostawa od producenta", "Zwrot od klienta", "Korekta inwentaryzacyjna (+)", "Inne"]
+            : ["Zużycie bieżące", "Zniszczenie/Straty", "Wydanie pracownikowi", "Korekta inwentaryzacyjna (-)", "Inne"];
+        
+        reasons.forEach(r => {
+            const opt = document.createElement('option');
+            opt.value = r === "Inne" ? "" : r;
+            opt.innerText = r;
+            select.appendChild(opt);
+        });
+        
+        // Reset custom input
+        document.getElementById('customReason').style.display = 'none';
+        document.getElementById('customReason').value = '';
+    }
+
+    function closeStockModal() {
+        document.getElementById('stockModal').style.display = 'none';
+    }
+
+    function toggleCustomReason(select) {
+        const customInput = document.getElementById('customReason');
+        if (select.value === "") {
+            customInput.style.display = 'block';
+            customInput.required = true;
+        } else {
+            customInput.style.display = 'none';
+            customInput.required = false;
+        }
+    }
+</script>
+
+<style>
+    /* Style z POS Panelu dla Modala */
+    .modal-overlay { 
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+        background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; 
+    }
+    .modal-content { 
+        background: white; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); 
+        padding: 20px; 
+    }
+    .modal-header { display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 15px; }
+    /* LOCAL STYLES */
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+        gap: 30px;
+    }
+    .full-width { grid-column: 1 / -1; }
+
+    .stats-row { display: flex; gap: 20px; margin-bottom: 30px; }
+    .stat-box { flex: 1; background: white; padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+    .stat-val { font-size: 32px; font-weight: 800; color: var(--c-highlight-mid); margin-bottom: 5px; }
+    .stat-label { font-size: 12px; text-transform: uppercase; color: #888; letter-spacing: 1px; }
+
+    .mgmt-card {
+        background: var(--c-white);
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        border: 1px solid #f0f0f0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .card-header {
+        background: #fcfcfc;
+        padding: 15px 25px;
+        border-bottom: 1px solid #eee;
+    }
+    .card-header h3 { margin: 0; font-size: 18px; color: var(--c-text-main); text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .sub-section { padding: 20px; border-bottom: 1px solid #eee; }
+    .sub-section h4 { margin-top: 0; color: var(--c-highlight-mid); font-size: 14px; margin-bottom: 15px; }
+
+    .mgmt-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .mgmt-table th { text-align: left; padding: 10px; background: #f8f9fa; color: var(--c-text-secondary); font-size: 12px; }
+    .mgmt-table td { padding: 10px; border-bottom: 1px solid #eee; vertical-align: middle; }
+    
+    .form-control-sm { padding: 5px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; }
+    .form-row-inline { display: flex; gap: 5px; align-items: center; }
+
+    .btn-icon { width: 30px; height: 30px; border: none; border-radius: 4px; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .bg-blue { background: var(--s-blue); }
+    .bg-green { background: var(--s-green); }
+    .bg-red { background: var(--s-red); }
+
+    .cms-actions { display: flex; gap: 15px; padding: 25px; }
+    .action-btn {
+        flex: 1;
+        background: #f8f9fa;
+        border: 1px solid #eee;
+        padding: 20px;
+        text-align: center;
+        border-radius: 8px;
+        text-decoration: none;
+        color: var(--c-text-main);
+        transition: 0.2s;
+        font-weight: 600;
+    }
+    .action-btn:hover { background: white; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transform: translateY(-2px); border-color: var(--c-highlight-mid); }
+    .action-btn .icon { font-size: 24px; display: block; margin-bottom: 5px; }
+    .action-btn.disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .split-view { display: flex; padding: 25px; }
+    .scrollable-table-wrapper { overflow-y: auto; border: 1px solid #eee; }
+
+    .alert-box { padding: 10px; border-radius: 4px; font-size: 12px; margin-top: 10px; }
+    .alert-box.warning { background: #fff3cd; color: #856404; }
+    .alert-box.info { background: #e3f2fd; color: #004085; }
+    
+    .badge { padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; }
+    
+    /* Nowe style dla statusów magazynowych */
+    .status-pill {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-weight: bold;
+        font-size: 11px;
+        text-align: center;
+        width: 120px;
+    }
+    .status-pill.red { background: #ffebee; color: #c62828; border: 1px solid #ffcdd2; }
+    .status-pill.orange { background: #fff3e0; color: #ef6c00; border: 1px solid #ffe0b2; }
+    .status-pill.green { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
+
+    @media (max-width: 900px) {
+        .split-view { flex-direction: column; gap: 20px; }
+        .split-view > div { border: none !important; padding: 0 !important; }
+        .cms-actions { flex-direction: column; }
+    }
+</style>
+
+{% endblock %}

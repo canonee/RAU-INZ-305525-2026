@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Kup Bilet - Aquapark System{% endblock %}
+
+{% block content %}
+
+<div style="background: var(--c-highlight-mid); padding: 40px 0 80px 0; margin-top: -30px; text-align: center; color: white;">
+    <h1 style="margin: 0; font-size: 36px;">Kreator Wizyty</h1>
+    <p style="opacity: 0.9;">Skomponuj swój idealny pobyt.</p>
+</div>
+
+<div class="content-section" style="margin-top: -60px;">
+    
+    <div class="wizard-container">
+        
+        <form method="post" id="ticketForm">
+            {% csrf_token %}
+            
+            <div class="wizard-step" id="step-1">
+                <div class="step-label">Krok 1</div>
+                <h3>📅 Kiedy chcesz nas odwiedzić?</h3>
+                <div style="max-width: 300px; margin: 20px auto;">
+                    <input type="date" id="date-picker" class="modern-input" required>
+                </div>
+            </div>
+
+            <div class="wizard-step hidden" id="step-2">
+                <div class="step-label">Krok 2</div>
+                <h3>🏊 Gdzie chcesz wejść?</h3>
+                <div id="zones-grid" class="zones-selector">
+                    </div>
+            </div>
+
+            <div class="wizard-step hidden" id="step-3">
+                <div class="step-label">Krok 3</div>
+                <h3>⚙️ Skonfiguruj bilet</h3>
+                
+                <div class="config-grid">
+                    
+                    <div class="config-group">
+                        <label>Rodzaj biletu (Taryfa)</label>
+                        <div class="pill-selector" id="tariff-selector">
+                            </div>
+                    </div>
+
+                    <div class="config-group">
+                        <label>Czas pobytu</label>
+                        <select id="duration-select" class="modern-input">
+                            <option value="">-- Wybierz taryfę --</option>
+                        </select>
+                    </div>
+
+                    <div class="config-group">
+                        <label>Godzina wejścia</label>
+                        <select id="time-select" class="modern-input">
+                            </select>
+                    </div>
+
+                    <div class="config-group">
+                        <label>Kod rabatowy</label>
+                        <div class="promo-input-group">
+                            <input type="text" id="promo-code-input" class="modern-input" placeholder="np. LATO2024">
+                            <button type="button" id="check-promo-btn" class="btn-check">Sprawdź</button>
+                        </div>
+                        <div id="promo-message" class="promo-msg"></div>
+                    </div>
+                </div>
+
+                <div class="price-box">
+                    <div class="current-price">
+                        <div id="price-label">Cena za bilet:</div>
+                        <div class="price-wrapper">
+                            <span id="old-price" style="text-decoration: line-through; color: #999; font-size: 20px; display: none;"></span>
+                            <span id="single-ticket-price">0.00</span> <span style="font-size: 20px; font-weight: bold; color: var(--c-highlight-dark);">PLN</span>
+                        </div>
+                    </div>
+                    <button type="button" id="add-to-cart-btn" class="btn-primary" disabled>
+                        + Dodaj do koszyka
+                    </button>
+                </div>
+            </div>
+
+            <div class="order-summary-box hidden" id="order-summary-box">
+                <h3 style="margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 10px;">Twój koszyk</h3>
+                <div id="cart-items-list"></div>
+                
+                <div class="final-total">
+                    Suma do zapłaty: <span id="final-total-price">0.00</span> PLN
+                </div>
+
+                <input type="hidden" name="tickets_data" id="tickets-data-input">
+                
+                <button type="submit" class="btn-primary btn-block" style="background: var(--s-green);">
+                    Przejdź do płatności &rarr;
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    // Przekazanie danych z Django
+    const MAINTENANCES = JSON.parse('{{ maintenances_json|escapejs }}' || '[]');
+    const HOLIDAYS = JSON.parse('{{ holidays_json|escapejs }}' || '[]');
+    const PRICES = JSON.parse('{{ prices_json|escapejs }}' || '[]');
+    const PROMOS = JSON.parse('{{ promos_json|escapejs }}' || '[]');
+    const CLOSING_HOUR = "{{ closing_hour }}";
+    
+    // --- NOWOŚĆ: Przekazanie zapisanego koszyka ---
+    const PENDING_ORDER = JSON.parse('{{ pending_order_json|escapejs }}' || '[]');
+</script>
+
+<script src="{% static 'core/js/buy_tickets.js' %}"></script>
+
+<style>
+    /* Style Wizard */
+    .wizard-container { max-width: 900px; margin: 0 auto; background: white; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); overflow: hidden; padding-bottom: 20px; }
+    .wizard-step { padding: 40px; border-bottom: 1px solid #f0f0f0; text-align: center; transition: opacity 0.5s; }
+    .wizard-step.hidden { display: none; }
+    .step-label { display: inline-block; background: #eef2f5; color: var(--c-text-secondary); padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: bold; text-transform: uppercase; margin-bottom: 10px; }
+    
+    .modern-input { width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px; outline: none; transition: 0.3s; background: #fff; box-sizing: border-box; }
+    .modern-input:focus { border-color: var(--c-highlight-mid); }
+
+    /* Strefy */
+    .zones-selector { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
+    .zone-card { width: 200px; padding: 20px; border: 2px solid #eee; border-radius: 12px; cursor: pointer; transition: 0.2s; background: white; display: flex; flex-direction: column; align-items: center; }
+    .zone-card:hover { transform: translateY(-3px); border-color: var(--c-highlight-light); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+    .zone-card.selected { border-color: var(--c-highlight-dark); background: #f0f9ff; box-shadow: 0 0 0 3px rgba(0, 119, 170, 0.1); }
+    .zone-card.disabled { opacity: 0.5; cursor: not-allowed; background: #f9f9f9; }
+    .zone-icon { font-size: 40px; margin-bottom: 10px; }
+    .zone-name { font-weight: bold; font-size: 18px; color: var(--c-text-main); }
+
+    /* Konfiguracja */
+    .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; text-align: left; max-width: 800px; margin: 0 auto; }
+    .config-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--c-text-secondary); font-size: 14px; }
+
+    /* Taryfy (Pills) */
+    .pill-selector { display: flex; gap: 10px; }
+    .pill-option { flex: 1; padding: 12px; text-align: center; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.2s; background: #fff; }
+    .pill-option:hover { background: #f5f5f5; }
+    .pill-option.selected { background: var(--c-highlight-mid); color: white; border-color: var(--c-highlight-mid); }
+
+    /* Promo Code */
+    .promo-input-group { display: flex; gap: 10px; }
+    .btn-check { background: var(--c-text-secondary); color: white; border: none; padding: 0 20px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    .btn-check:hover { background: var(--c-text-main); }
+    .promo-msg { margin-top: 5px; font-size: 12px; font-weight: bold; min-height: 18px; }
+    .promo-success { color: var(--s-green); }
+    .promo-error { color: var(--s-red); }
+
+    /* Cena */
+    .price-box { margin-top: 40px; padding-top: 30px; border-top: 1px solid #f0f0f0; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+    .current-price { font-size: 18px; color: var(--c-text-secondary); text-align: center; }
+    #single-ticket-price { font-size: 32px; font-weight: 800; color: var(--c-highlight-dark); }
+    
+    /* Koszyk */
+    .order-summary-box { background: #fafbfc; padding: 40px; border-top: 2px solid #eee; margin-top: 40px; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; background: white; padding: 15px; border-radius: 8px; border: 1px solid #eee; margin-bottom: 10px; }
+    .cart-remove { color: #dc3545; cursor: pointer; font-weight: bold; padding: 5px 10px; }
+    .cart-remove:hover { background: #ffebee; border-radius: 4px; }
+    .final-total { text-align: right; font-size: 20px; margin: 20px 0; font-weight: bold; }
+
+    @media (max-width: 700px) {
+        .config-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+{% endblock %}

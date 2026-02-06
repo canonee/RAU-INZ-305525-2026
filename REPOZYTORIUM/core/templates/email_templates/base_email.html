@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f4f9; color: #333333; }
+        .wrapper { width: 100%; table-layout: fixed; background-color: #f4f4f9; padding-bottom: 40px; }
+        .main-table { background-color: #ffffff; margin: 0 auto; width: 100%; max-width: 600px; border-spacing: 0; font-family: sans-serif; color: #333333; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        
+        /* HEADER */
+        .header { background-color: #ffffff; padding: 20px; text-align: center; border-bottom: 3px solid #007bff; }
+        .header img { max-width: 150px; height: auto; display: block; margin: 0 auto; }
+        .header h1 { margin: 15px 0 0 0; color: #007bff; font-size: 20px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* CONTENT */
+        .content { padding: 30px; text-align: left; line-height: 1.6; font-size: 16px; }
+        .content p { margin: 0 0 15px 0; }
+        .content strong { color: #000; }
+        
+        /* TABLES INSIDE CONTENT */
+        .data-table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+        .data-table th { text-align: left; padding: 10px; background-color: #f8f9fa; border-bottom: 2px solid #dee2e6; color: #6c757d; }
+        .data-table td { padding: 10px; border-bottom: 1px solid #eee; }
+
+        /* FOOTER */
+        .footer { background-color: #343a40; padding: 20px; text-align: center; color: #adb5bd; font-size: 12px; }
+        .footer p { margin: 5px 0; }
+        .footer a { color: #007bff; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <table class="main-table" align="center">
+            
+            <tr>
+                <td class="header">
+                    <img src="cid:logo_img" alt="Aquapark Logo">
+                </td>
+            </tr>
+
+            <tr>
+                <td class="content">
+                    {% block content %}{% endblock %}
+                </td>
+            </tr>
+
+            <tr>
+                <td class="footer">
+                    <p>Wiadomość wygenerowana automatycznie przez system Aquapark.</p>
+                    <p>Prosimy nie odpowiadać na ten adres e-mail.</p>
+                    <p>&copy; {% now "Y" %} Aquapark System. Wszelkie prawa zastrzeżone.</p>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>

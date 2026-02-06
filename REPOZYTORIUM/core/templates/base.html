@@ -1,0 +1,127 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Aquapark System{% endblock %}</title>
+    
+    <link rel="stylesheet" href="{% static 'core/css/main.css' %}">
+    
+    <link rel="stylesheet" href="{% static 'core/css/footer.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/newsletter.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <div class="app-container">
+        
+        {% if top_promo %}
+        <div class="promo-bar">
+            🎉 Promocja! -{{ top_promo.discount_percentage }}% 
+            {% if top_promo.code %}z kodem: {{ top_promo.code }}{% else %}na wszystko{% endif %} 
+            | Tylko do {{ top_promo.end_date|date:"d.m.Y" }}!
+        </div>
+        {% endif %}
+
+        <header class="main-header">
+            <div class="header-left">
+                <a href="{% url 'home' %}" class="logo-text">
+                    🌊 Aqua<span style="color: var(--c-highlight-dark);">Park</span>
+                </a>
+            </div>
+
+            <div class="header-right">
+                
+                <div class="auth-nav">
+                    {% if user.is_authenticated %}
+                        <span style="color: var(--c-text-main); font-weight: 500;">
+                            👤 {{ user.first_name }}
+                        </span>
+                        
+                        <span style="color: #ccc; margin: 0 5px;">|</span>
+
+                        {% if user.role == 'employee' or user.role == 'manager' or user.role == 'admin' %}
+                            <a href="{% url 'pos_panel' %}" style="font-weight: bold; color: var(--c-highlight-mid);">POS</a>
+                            <a href="{% url 'gate_check' %}" style="font-weight: bold; color: var(--c-highlight-mid); margin-left: 5px;">Bramka</a>
+                            
+                            <span style="color: #ccc; margin: 0 5px;">|</span>
+                        {% endif %}
+                        
+                        {% if user.role == 'manager' or user.role == 'admin' %}
+                            <a href="{% url 'management' %}" style="font-weight: bold; color: var(--s-red);">Zarządzanie</a>
+                            <a href="{% url 'reports' %}" style="font-weight: bold; color: var(--s-red); margin-left: 5px;">Raporty</a>
+                            
+                            <span style="color: #ccc; margin: 0 5px;">|</span>
+                        {% endif %}
+                        
+                        <a href="{% url 'user_profile' %}" style="font-weight: bold;">
+                            Mój profil
+                        </a>
+                        
+                        <a href="{% url 'logout_user' %}" style="color: var(--c-text-secondary); margin-left: 5px;">
+                            Wyloguj
+                        </a>
+
+                    {% else %}
+                        <a href="{% url 'login_user' %}">Zaloguj się</a>
+                        <span>/</span>
+                        <a href="{% url 'register' %}">Zarejestruj się</a>
+                    {% endif %}
+                </div>
+
+                <nav class="main-nav">
+                    <ul>
+                        <li><a href="{% url 'attractions' %}">Atrakcje</a></li>
+                        <li><a href="{% url 'about_us' %}">O nas</a></li>
+                        <li><a href="{% url 'buy_tickets' %}">Cennik</a></li>
+                        <li><a href="{% url 'buy_tickets' %}" class="btn-primary" style="color:white!important; padding: 8px 20px; font-size: 14px; margin-top:-5px;">Kup bilet</a></li>
+                        <li><a href="{% url 'news_list' %}">Aktualności</a></li>
+                        <li><a href="{% url 'faq' %}">FAQ</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        {% block content %}
+        {% endblock %}
+
+        <div class="newsletter-section-wrapper">
+            <div class="newsletter-box">
+                <h2>📬 Bądź na fali nowości!</h2>
+                <p>Zapisz się, aby otrzymywać informacje o promocjach i wydarzeniach.</p>
+                <form action="{% url 'newsletter_signup' %}" method="post" class="newsletter-form">
+                    {% csrf_token %}
+                    <input type="email" name="email" class="newsletter-input" placeholder="Twój e-mail..." required>
+                    <button type="submit" class="newsletter-btn">Zapisz mnie!</button>
+                </form>
+            </div>
+        </div>
+
+        <footer class="main-footer">
+            <div class="footer-container">
+                <div class="footer-left">
+                    <ul class="footer-links">
+                        <li><a href="{% url 'about_us' %}">O spółce</a></li>
+                        <li><a href="{% url 'attractions' %}">Atrakcje</a></li>
+                        <li><a href="{% url 'jobs_list' %}">Oferty pracy</a></li>
+                        <li><span>Regulaminy</span></li>
+                        <li><span>Polityka prywatności</span></li>
+                        <li><a href="{% url 'faq' %}">FAQ</a></li>
+                        <li><a href="{% url 'search_view' %}">Wyszukiwarka</a></li>
+                    </ul>
+                </div>
+                <div class="footer-right">
+                    <div class="footer-info">
+                        <h3>Aquapark System</h3>
+                        <p>ul. Wodna 123, 00-001 Warszawa</p>
+                        <p>Tel: +48 123 456 789 | Email: kontakt@aquapark.local</p>
+                    </div>
+                    <div class="footer-author">Projekt i realizacja: Jakub Boduch</div>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+</body>
+</html>

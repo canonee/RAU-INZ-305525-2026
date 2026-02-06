@@ -1,0 +1,11 @@
+{% extends 'email_templates/base_email.html' %}
+
+{% block content %}
+    <h2 style="color: #dc3545; margin-top: 0;">Konto zostało usunięte 🗑️</h2>
+    <p>Witaj,</p>
+    <p>Informujemy, że Twoje konto w systemie Aquapark zostało trwale usunięte (na Twoją prośbę lub przez administratora).</p>
+    <p>Wszystkie dane osobowe oraz historia biletów zostały wykasowane z naszej bazy danych zgodnie z polityką prywatności.</p>
+    
+    <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+    <p style="font-size: 14px; color: #777;">Jeżeli uważasz to za błąd, prosimy o niezwłoczny kontakt z administratorem systemu.</p>
+{% endblock %}

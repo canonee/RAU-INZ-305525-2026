@@ -1,0 +1,75 @@
+/* core/static/core/css/errors.css */
+
+.error-container {
+    text-align: center;
+    padding: 80px 20px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.error-code {
+    font-size: 120px;
+    font-weight: 900;
+    color: #0088cc; /* Kolor brandu */
+    line-height: 1;
+    margin-bottom: 10px;
+    opacity: 0.2; /* Delikatny "wodny" znak w tle */
+    position: relative;
+}
+
+.error-code::after {
+    content: "💦";
+    font-size: 40px;
+    position: absolute;
+    top: 0;
+    right: 40%;
+}
+
+.error-title {
+    font-size: 32px;
+    color: #333;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.error-message {
+    font-size: 18px;
+    color: #666;
+    margin-bottom: 40px;
+    line-height: 1.6;
+}
+
+.error-actions {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+
+.btn-home {
+    background-color: #007bff;
+    color: white;
+    padding: 12px 30px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: transform 0.2s;
+}
+
+.btn-home:hover {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+}
+
+.btn-contact {
+    background-color: #e9ecef;
+    color: #333;
+    padding: 12px 30px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: background 0.2s;
+}
+
+.btn-contact:hover {
+    background-color: #dde2e6;
+}

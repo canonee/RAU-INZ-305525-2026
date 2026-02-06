@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ offer.title }} - Praca{% endblock %}
+
+{% block content %}
+
+<div class="job-header-bg">
+    <div class="job-header-content">
+        <span class="badge bg-green" style="margin-bottom: 15px; display: inline-block;">Rekrutacja Otwarta</span>
+        <h1>{{ offer.title }}</h1>
+        <div class="job-meta">
+            <span>📂 {{ offer.get_category_display }}</span>
+            <span class="separator">•</span>
+            <span>💰 {{ offer.salary_range }}</span>
+            <span class="separator">•</span>
+            <span>📅 Start: {{ offer.start_date|default:"Od zaraz" }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="content-section" style="margin-top: -60px; position: relative; z-index: 5; max-width: 1000px;">
+    
+    <div class="job-body-card">
+        
+        <div class="job-main-col">
+            <h3 class="heading-line">Opis stanowiska</h3>
+            <div class="text-content">
+                {{ offer.description|linebreaks }}
+            </div>
+
+            <h3 class="heading-line" style="margin-top: 40px;">Czego wymagamy?</h3>
+            <div class="text-content">
+                {{ offer.requirements|linebreaks }}
+            </div>
+        </div>
+
+        <div class="job-side-col">
+            <div class="apply-box">
+                <h3>Zainteresowany?</h3>
+                <p>Jeśli spełniasz wymagania i chcesz do nas dołączyć, nie czekaj!</p>
+                <a href="mailto:rekrutacja@aquapark.local?subject=Aplikacja: {{ offer.title }}" class="btn-primary" style="width: 100%; box-sizing: border-box; text-align: center;">
+                    Wyślij CV ✉️
+                </a>
+                <p style="font-size: 12px; margin-top: 15px; color: #999;">Kliknięcie otworzy Twój program pocztowy.</p>
+            </div>
+            
+            <div style="margin-top: 20px; text-align: center;">
+                <a href="{% url 'jobs_list' %}" style="color: var(--c-text-secondary); font-size: 14px; font-weight: bold;">&larr; Wróć do listy ofert</a>
+            </div>
+
+            {% if logged_in_user.role == 'admin' or logged_in_user.role == 'manager' %}
+            <div style="margin-top: 40px; padding-top: 20px; border-top: 2px dashed #eee; text-align: center;">
+                <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #999; font-weight: bold; margin-bottom: 15px;">Strefa Administratora</p>
+                
+                <form action="{% url 'delete_job' offer.id %}" method="post" onsubmit="return confirm('Czy na pewno chcesz trwale usunąć to ogłoszenie?');">
+                    {% csrf_token %}
+                    <button type="submit" style="background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; transition: 0.2s;">
+                        🗑️ Usuń ogłoszenie
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+    .job-header-bg {
+        background: linear-gradient(135deg, var(--c-highlight-mid), var(--c-highlight-dark));
+        color: white;
+        padding: 60px 20px 100px 20px;
+        margin-top: -30px;
+        text-align: center;
+    }
+    .job-header-content h1 { margin: 0 0 15px 0; font-size: 42px; }
+    .job-meta { font-size: 18px; opacity: 0.9; display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+    .separator { opacity: 0.5; }
+
+    .job-body-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        overflow: hidden;
+    }
+
+    .job-main-col { padding: 50px; }
+    .job-side-col { background: #f9fbfc; padding: 40px; border-left: 1px solid #eee; }
+
+    .heading-line {
+        color: var(--c-text-main); font-size: 22px; margin-bottom: 20px;
+        border-left: 4px solid var(--c-highlight-mid); padding-left: 15px;
+    }
+
+    .text-content { color: var(--c-text-secondary); line-height: 1.8; font-size: 16px; }
+
+    .apply-box {
+        background: white; padding: 25px; border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05); text-align: center; border: 1px solid #eee;
+    }
+    .apply-box h3 { margin-top: 0; color: var(--c-highlight-dark); }
+    
+    @media (max-width: 900px) {
+        .job-body-card { grid-template-columns: 1fr; }
+        .job-side-col { border-left: none; border-top: 1px solid #eee; }
+    }
+</style>
+
+{% endblock %}

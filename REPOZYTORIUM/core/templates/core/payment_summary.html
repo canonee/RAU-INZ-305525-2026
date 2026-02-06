@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Podsumowanie i Płatność{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+    
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h1 style="color: #333; margin-bottom: 5px;">💳 Podsumowanie Zamówienia</h1>
+        <p style="color: #666;">Sprawdź swoje bilety przed dokonaniem płatności.</p>
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
+        <thead>
+            <tr style="background: #f8f9fa; border-bottom: 2px solid #eee;">
+                <th style="padding: 15px; text-align: left;">Opis biletu</th>
+                <th style="padding: 15px; text-align: center;">Data / Godzina</th>
+                <th style="padding: 15px; text-align: right;">Cena</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order_items %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 15px;">
+                    <strong>{{ item.zone|title }}</strong> ({{ item.duration }})<br>
+                    <span style="font-size: 13px; color: #777;">Taryfa: {{ item.type|title }}</span>
+                </td>
+                <td style="padding: 15px; text-align: center;">
+                    {{ item.date }}<br>
+                    <strong>{{ item.start_time }}</strong>
+                </td>
+                <td style="padding: 15px; text-align: right; font-weight: bold;">
+                    {{ item.price|floatformat:2 }} PLN
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr style="background: #e9ecef;">
+                <td colspan="2" style="padding: 15px; text-align: right; font-weight: bold; font-size: 18px;">SUMA DO ZAPŁATY:</td>
+                <td style="padding: 15px; text-align: right; font-weight: bold; font-size: 18px; color: #007bff;">
+                    {{ total_price|floatformat:2 }} PLN
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div style="background: #f1f8ff; padding: 25px; border-radius: 8px; border: 1px solid #cce5ff; text-align: center;">
+        <h3 style="margin-top: 0; color: #004085;">Wybierz metodę płatności</h3>
+        <p style="font-size: 13px; color: #555; margin-bottom: 20px;">(Symulacja: Nie pobieramy prawdziwych środków)</p>
+        
+        <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 20px; opacity: 0.7;">
+            <div style="background: white; padding: 10px 20px; border-radius: 4px; font-weight: bold; border: 1px solid #ddd;">BLIK</div>
+            <div style="background: white; padding: 10px 20px; border-radius: 4px; font-weight: bold; border: 1px solid #ddd;">Karta</div>
+            <div style="background: white; padding: 10px 20px; border-radius: 4px; font-weight: bold; border: 1px solid #ddd;">Przelew</div>
+        </div>
+
+        <form action="{% url 'process_payment' %}" method="post" id="paymentForm">
+            {% csrf_token %}
+            <button type="submit" onclick="this.innerHTML='Przetwarzanie...'; this.disabled=true; document.getElementById('paymentForm').submit();" 
+                    style="background-color: #28a745; color: white; padding: 15px 50px; border: none; border-radius: 50px; font-size: 20px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(40, 167, 69, 0.4); transition: transform 0.2s;">
+                Zapłać i Generuj Bilety
+            </button>
+        </form>
+    </div>
+
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="{% url 'buy_tickets' %}" style="color: #666; text-decoration: none;">&larr; Wróć do edycji koszyka</a>
+    </div>
+
+</div>
+{% endblock %}

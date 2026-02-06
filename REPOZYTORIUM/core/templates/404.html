@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}404 - Nie znaleziono{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'core/css/errors.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="error-container">
+    <div class="error-code">404</div>
+    <div class="error-title">Ups! Wypłynąłeś na nieznane wody...</div>
+    
+    <div class="error-message">
+        Strona, której szukasz, nie istnieje lub została przeniesiona.<br>
+        Możliwe, że ten basen został już osuszony.
+    </div>
+
+    <div class="error-actions">
+        <a href="{% url 'home' %}" class="btn-home">🏊 Wróć na Stronę Główną</a>
+        <a href="{% url 'search_view' %}" class="btn-contact">🔍 Skorzystaj z wyszukiwarki</a>
+    </div>
+</div>
+{% endblock %}

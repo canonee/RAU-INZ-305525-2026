@@ -1,0 +1,240 @@
+/* core/static/core/css/main.css */
+
+:root {
+    /* Paleta kolorów wg specyfikacji */
+    --c-white: #ffffff;
+    --c-highlight-light: #c6e5f6; /* Newsletter */
+    --c-highlight-mid: #0088dd;   /* Stopka, Header */
+    --c-highlight-dark: #0077aa;  /* Promo, wyróżniki */
+    --c-text-secondary: #727272;  /* Mniejszy tekst */
+    --c-text-main: #000000;
+    
+    /* Statusy */
+    --s-green: #5db401;
+    --s-red: #d00000;
+    --s-blue: #009edf;
+    --s-purple: #c87da4;
+    --s-orange: #ffae02;
+    --s-grey: #a4bedf;
+
+    /* Ustawienia layoutu */
+    --max-width: 1920px;
+    --header-height: 140px; /* Wysokość headera z menu */
+    --wave-height: 30px;
+}
+
+body {
+    background-color: var(--c-white);
+    color: var(--c-text-main);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+a { text-decoration: none; color: inherit; transition: 0.3s; }
+ul { list-style: none; padding: 0; margin: 0; }
+
+/* --- GŁÓWNY KONTENER --- */
+.app-container {
+    width: 100%;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    background-color: var(--c-white);
+    position: relative;
+    flex: 1; /* Wypycha stopkę */
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- PASEK PROMOCYJNY (Top Bar) --- */
+.promo-bar {
+    background-color: var(--c-highlight-dark);
+    color: var(--c-white);
+    text-align: center;
+    padding: 8px 0;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    position: relative;
+    z-index: 20; /* Nad headerem */
+}
+
+/* --- HEADER (Fala dolna) --- */
+.main-header {
+    background-color: var(--c-white); 
+    /* Header ma białe tło, ale elementy menu będą miały kolor. 
+       Logotyp na białym tle wygląda najlepiej. */
+    width: 100%;
+    height: var(--header-height);
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 5%;
+    box-sizing: border-box;
+    /* Cień rzucany na banner pod spodem */
+    filter: drop-shadow(0 5px 15px rgba(0,0,0,0.05));
+}
+
+/* Kształt fali headera */
+.main-header::after {
+    content: "";
+    position: absolute;
+    bottom: -29px; /* Aby fala wychodziła poza box */
+    left: 0;
+    width: 100%;
+    height: 30px;
+    background-color: var(--c-white);
+    /* Odwrócona fala */
+    clip-path: polygon(
+        0 0, 100% 0, 
+        100% 100%,
+        95% 15%, 90% 0%, 85% 15%, 
+        80% 0%, 75% 15%, 70% 0%, 65% 15%, 
+        60% 0%, 55% 15%, 50% 0%, 45% 15%, 
+        40% 0%, 35% 15%, 30% 0%, 25% 15%, 
+        20% 0%, 15% 15%, 10% 0%, 5% 15%, 
+        0% 100%
+    );
+    z-index: 10;
+}
+
+.header-left { display: flex; align-items: center; gap: 20px; }
+.logo-text { font-size: 32px; font-weight: 800; color: var(--c-highlight-mid); text-transform: uppercase; }
+
+.header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 15px;
+}
+
+.auth-nav { font-size: 13px; color: var(--c-text-secondary); display: flex; gap: 15px; }
+.auth-nav a:hover { color: var(--c-highlight-dark); text-decoration: underline; }
+
+.main-nav ul { display: flex; gap: 30px; }
+.main-nav a { 
+    font-weight: 600; 
+    font-size: 16px; 
+    color: var(--c-text-main); 
+    text-transform: uppercase; 
+    position: relative;
+}
+.main-nav a::after {
+    content: ''; position: absolute; width: 0; height: 2px; bottom: -5px; left: 0;
+    background-color: var(--c-highlight-dark); transition: width 0.3s;
+}
+.main-nav a:hover::after { width: 100%; }
+.main-nav a:hover { color: var(--c-highlight-dark); }
+
+
+/* --- HERO BANNER (Iluzja podwójnej fali) --- */
+.hero-banner {
+    position: relative;
+    width: 100%;
+    height: 500px;
+    margin-top: -30px; /* Wsuwamy pod header */
+    padding-top: 30px; /* Kompensacja */
+    background-image: url('https://images.unsplash.com/photo-1575429198097-0414ec08e8cd?q=80&w=1920&auto=format&fit=crop'); /* Placeholder */
+    background-size: cover;
+    background-position: center;
+    z-index: 1; /* Pod headerem */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+/* Fala dolna bannera */
+.hero-banner::after {
+    content: "";
+    position: absolute;
+    bottom: -1px; 
+    left: 0;
+    width: 100%;
+    height: 40px;
+    background-color: var(--c-white);
+    clip-path: polygon(
+        0% 100%, 
+        5% 15%, 10% 100%, 15% 15%, 
+        20% 100%, 25% 15%, 30% 100%, 35% 15%, 
+        40% 100%, 45% 15%, 50% 100%, 55% 15%, 
+        60% 100%, 65% 15%, 70% 100%, 75% 15%, 
+        80% 100%, 85% 15%, 90% 100%, 95% 15%, 
+        100% 100%
+    );
+}
+
+.hero-overlay {
+    background: rgba(0, 119, 170, 0.4); /* Kolor firmowy z przezroczystością */
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center;
+}
+
+.hero-title { font-size: 60px; font-weight: 800; text-shadow: 0 4px 10px rgba(0,0,0,0.3); margin: 0; }
+.hero-subtitle { font-size: 24px; font-weight: 500; text-shadow: 0 2px 5px rgba(0,0,0,0.3); margin-top: 10px; }
+
+
+/* --- KONTENERY TREŚCI (Globalne style) --- */
+.content-section {
+    padding: 60px 5%;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+/* Stylizacja kontenerów (Info, News) - spójny wygląd */
+.info-card {
+    background: var(--c-white);
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05); /* Delikatny cień */
+    border: 1px solid #f0f0f0;
+    transition: transform 0.3s;
+}
+.info-card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0,0,0,0.08); }
+
+/* Przyciski */
+.btn-primary {
+    background-color: var(--c-highlight-dark);
+    color: white;
+    padding: 12px 30px;
+    border-radius: 30px;
+    font-weight: bold;
+    display: inline-block;
+    box-shadow: 0 4px 10px rgba(0, 119, 170, 0.3);
+}
+.btn-primary:hover { background-color: var(--c-highlight-mid); color: white; }
+
+/* Status Labels */
+.badge { padding: 5px 10px; border-radius: 15px; font-size: 12px; font-weight: bold; color: white; }
+.bg-green { background-color: var(--s-green); }
+.bg-red { background-color: var(--s-red); }
+.bg-blue { background-color: var(--s-blue); }
+
+/* --- SEKCJA INFO (Godziny/Temp) --- */
+.info-grid {
+    display: flex;
+    gap: 30px;
+    margin-top: -80px; /* Wsuwamy na banner */
+    position: relative;
+    z-index: 5;
+    margin-bottom: 60px;
+}
+
+.info-box {
+    flex: 1;
+    background: var(--c-white);
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+    text-align: center;
+    border-bottom: 4px solid var(--c-highlight-mid);
+}
+.info-icon { font-size: 40px; margin-bottom: 10px; display: block; }
+.info-label { color: var(--c-text-secondary); font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+.info-value { font-size: 28px; font-weight: 800; color: var(--c-highlight-dark); margin-top: 5px; }

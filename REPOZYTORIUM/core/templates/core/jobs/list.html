@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Kariera - Dołącz do nas{% endblock %}
+
+{% block content %}
+
+<div style="background: linear-gradient(135deg, var(--c-highlight-dark), var(--c-highlight-mid)); padding: 80px 0 120px 0; margin-top: -30px; text-align: center; color: white;">
+    <h1 style="font-size: 48px; margin: 0;">Kariera w Aquaparku</h1>
+    <p style="font-size: 18px; opacity: 0.9; margin-top: 10px;">Dołącz do najlepszego zespołu w mieście!</p>
+    
+    {% if logged_in_user.role != 'client' and logged_in_user %}
+        <div style="margin-top: 30px;">
+            <a href="{% url 'add_job' %}" class="btn-primary" style="background: white; color: var(--c-highlight-dark);">+ Dodaj Ofertę (Admin)</a>
+        </div>
+    {% endif %}
+</div>
+
+<div class="content-section" style="margin-top: -80px;">
+
+    {% if offers %}
+        <div class="jobs-grid">
+            {% for job in offers %}
+            <a href="{% url 'job_detail' job.id %}" class="job-card">
+                <div class="job-card-content">
+                    <div class="job-header">
+                        <span class="job-category">{{ job.get_category_display }}</span>
+                        {% if not job.start_date %}
+                            <span class="badge bg-green" style="font-size: 10px;">Od zaraz</span>
+                        {% endif %}
+                    </div>
+                    
+                    <h3 class="job-title">{{ job.title }}</h3>
+                    
+                    <div class="job-details">
+                        <div class="job-detail-row">
+                            <span>💰</span> {{ job.salary_range }}
+                        </div>
+                        <div class="job-detail-row">
+                            <span>📅</span> Start: {{ job.start_date|default:"Natychmiast" }}
+                        </div>
+                    </div>
+                </div>
+                <div class="job-footer">
+                    Zobacz szczegóły &rarr;
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; background: white; padding: 60px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
+            <div style="font-size: 60px; margin-bottom: 20px;">🏖️</div>
+            <h3 style="color: var(--c-text-main);">Brak aktualnych ofert pracy.</h3>
+            <p style="color: var(--c-text-secondary);">Obecnie mamy kompletny zespół, ale zaglądaj tu regularnie!</p>
+        </div>
+    {% endif %}
+
+</div>
+
+<style>
+    .jobs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 30px;
+    }
+
+    .job-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        transition: transform 0.3s, box-shadow 0.3s;
+        display: flex;
+        flex-direction: column;
+        text-decoration: none;
+        color: inherit;
+        border-left: 5px solid var(--c-highlight-mid); /* Akcent kolorystyczny */
+    }
+    
+    .job-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        border-left-color: var(--c-highlight-dark);
+    }
+
+    .job-card-content { padding: 30px; flex: 1; }
+
+    .job-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .job-category { 
+        font-size: 11px; text-transform: uppercase; letter-spacing: 1px; 
+        color: var(--c-text-secondary); font-weight: bold; 
+    }
+
+    .job-title { margin: 0 0 20px 0; font-size: 24px; color: var(--c-text-main); }
+
+    .job-details { color: var(--c-text-secondary); font-size: 15px; }
+    .job-detail-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+
+    .job-footer {
+        background: #f9fbfc;
+        padding: 15px 30px;
+        text-align: right;
+        font-weight: bold;
+        color: var(--c-highlight-dark);
+        font-size: 14px;
+        border-top: 1px solid #f0f0f0;
+    }
+</style>
+{% endblock %}

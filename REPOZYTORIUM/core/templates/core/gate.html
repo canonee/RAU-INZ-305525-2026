@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Bramka - Kontrola Biletów{% endblock %}
+
+{% block content %}
+
+<div style="background: #333; padding: 30px 0; margin-top: -30px; text-align: center; color: white;">
+    <h1 style="margin: 0; font-size: 28px;">🚧 Bramka Kontrolna</h1>
+    <p style="opacity: 0.7; margin: 5px 0 0 0;">System walidacji biletów w czasie rzeczywistym</p>
+</div>
+
+<div class="content-section" style="max-width: 800px; margin-top: -30px;">
+    
+    <div class="gate-card">
+        
+        <div style="text-align: center; margin-bottom: 40px;">
+            <p style="color: var(--c-text-secondary); margin-bottom: 15px;">Zeskanuj bilet lub wpisz kod ręcznie:</p>
+            
+            <form method="post" autocomplete="off" style="position: relative;">
+                {% csrf_token %}
+                {{ form.ticket_code }}
+                <button type="submit" class="scan-btn">SPRAWDŹ ⏎</button>
+            </form>
+        </div>
+
+        {% if result %}
+            <div class="result-display res-{{ result.status }}">
+                <div class="res-icon">
+                    {% if result.status == 'success_entry' %}✅
+                    {% elif result.status == 'success_exit' %}👋
+                    {% elif result.status == 'warning_exit' %}⚠️
+                    {% else %}⛔{% endif %}
+                </div>
+                
+                <h2 class="res-title">
+                    {% if result.status == 'success_entry' %}WEJŚCIE ZATWIERDZONE
+                    {% elif result.status == 'success_exit' %}WYJŚCIE ZATWIERDZONE
+                    {% elif result.status == 'warning_exit' %}DOPŁATA WYMAGANA
+                    {% else %}ODMOWA WSTĘPU{% endif %}
+                </h2>
+                
+                <div class="res-msg">{{ result.msg }}</div>
+                
+                {% if result.surcharge %}
+                    <div class="res-surcharge">{{ result.surcharge }}</div>
+                {% endif %}
+
+                {% if result.ticket %}
+                <div class="ticket-info-box">
+                    <div class="info-row">
+                        <span>Kod:</span> <strong>{{ result.ticket.ticket_code }}</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Klient:</span> {{ result.ticket.user.first_name }} {{ result.ticket.user.last_name }}
+                    </div>
+                    <div class="info-row">
+                        <span>Strefa:</span> <span class="badge bg-blue">{{ result.ticket.get_zone_display }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span>Typ:</span> {{ result.ticket.get_ticket_type_display }} ({{ result.ticket.get_duration_display }})
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <script>
+                document.addEventListener("DOMContentLoaded", function() {
+                    const input = document.querySelector('.gate-input');
+                    if(input) { input.value = ''; input.focus(); }
+                });
+            </script>
+        {% endif %}
+
+    </div>
+</div>
+
+<style>
+    .gate-card {
+        background: white;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        border: 1px solid #eee;
+    }
+
+    .gate-input {
+        width: 100%;
+        max-width: 500px;
+        font-size: 32px;
+        padding: 15px 25px;
+        text-align: center;
+        border: 3px solid var(--c-highlight-mid);
+        border-radius: 50px;
+        outline: none;
+        font-family: monospace;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: 0.2s;
+        box-sizing: border-box;
+    }
+    .gate-input:focus { border-color: var(--c-highlight-dark); box-shadow: 0 0 0 5px rgba(0, 136, 221, 0.2); }
+
+    .scan-btn {
+        display: none; /* Ukryty, bo enter wystarczy, ale jest w DOM dla dostępności */
+    }
+
+    /* Statusy Wyników */
+    .result-display {
+        border-radius: 12px;
+        padding: 30px;
+        color: white;
+        text-align: center;
+        animation: slideUp 0.3s ease-out;
+    }
+    .res-success_entry { background: var(--s-green); box-shadow: 0 10px 30px rgba(93, 180, 1, 0.3); }
+    .res-success_exit { background: var(--s-blue); box-shadow: 0 10px 30px rgba(0, 158, 223, 0.3); }
+    .res-warning_exit { background: var(--s-orange); box-shadow: 0 10px 30px rgba(255, 174, 2, 0.3); }
+    .res-error { background: var(--s-red); box-shadow: 0 10px 30px rgba(208, 0, 0, 0.3); }
+
+    .res-icon { font-size: 60px; margin-bottom: 10px; }
+    .res-title { font-size: 32px; font-weight: 900; margin: 0; text-transform: uppercase; }
+    .res-msg { font-size: 18px; margin-top: 10px; opacity: 0.9; }
+    .res-surcharge { background: rgba(0,0,0,0.2); display: inline-block; padding: 10px 20px; border-radius: 8px; margin-top: 15px; font-weight: bold; font-size: 24px; }
+
+    .ticket-info-box {
+        background: rgba(255,255,255,0.9);
+        color: var(--c-text-main);
+        margin-top: 30px;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: left;
+    }
+    .info-row { display: flex; justify-content: space-between; border-bottom: 1px solid #ddd; padding: 8px 0; }
+    .info-row:last-child { border-bottom: none; }
+
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+</style>
+
+{% endblock %}

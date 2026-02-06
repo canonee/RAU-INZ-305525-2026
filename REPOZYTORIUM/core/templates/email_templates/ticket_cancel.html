@@ -1,0 +1,12 @@
+{% extends 'email_templates/base_email.html' %}
+
+{% block content %}
+    <h2 style="color: #6c757d; margin-top: 0;">Anulowanie biletu 🛑</h2>
+    <p>Witaj,</p>
+    <p>Informujemy, że zakup biletu (Nr: <strong>{{ ticket_code }}</strong>) został anulowany na Twoją prośbę lub przez administratora systemu.</p>
+    
+    <div style="background-color: #e2e3e5; padding: 15px; border-radius: 4px; margin: 20px 0;">
+        <p style="margin: 0;"><strong>Zwrot środków:</strong></p>
+        <p style="margin: 5px 0 0;">Kwota zostanie zwrócona w identycznej formie, w jakiej dokonano płatności, w ciągu <strong>7 dni roboczych</strong>.</p>
+    </div>
+{% endblock %}

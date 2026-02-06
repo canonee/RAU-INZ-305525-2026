@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Terminal POS - Sprzedaż{% endblock %}
+
+{% block content %}
+
+<div class="pos-container">
+
+    <div class="pos-selection">
+        
+        <div class="pos-row header-row" style="align-items: flex-end;">
+            <div class="input-group">
+                <label>Data</label>
+                <input type="date" id="pos-date" class="pos-input" value="{{ today_date }}">
+            </div>
+            <div class="input-group">
+                <label>Godzina</label>
+                <select id="pos-time" class="pos-input">
+                    </select>
+            </div>
+            <div class="input-group" style="flex: 1.5;">
+                <label>E-mail klienta (opcjonalnie)</label>
+                <input type="email" id="pos-client-email" class="pos-input" placeholder="np. klient@example.com" style="border-color: #007bff;">
+            </div>
+        </div>
+
+        <div class="pos-section-title">STREFA</div>
+        <div class="pos-grid-zones" id="zone-container">
+            <button class="pos-btn-zone" data-zone="pool">🏊 Basen</button>
+            <button class="pos-btn-zone" data-zone="sauna">🔥 Saunarium</button>
+            <button class="pos-btn-zone" data-zone="spa">💆‍♀️ SPA</button>
+        </div>
+
+        <div class="pos-section-title">TARYFA</div>
+        <div class="pos-grid-pills" id="tariff-container">
+            <div class="empty-state">Wybierz strefę...</div>
+        </div>
+
+        <div class="pos-section-title">CZAS POBYTU</div>
+        <div class="pos-grid-pills" id="duration-container">
+            <div class="empty-state">...</div>
+        </div>
+
+        <div class="pos-add-area">
+            <div class="price-preview">
+                Cena: <span id="current-price">0.00</span> PLN
+            </div>
+            <button id="add-btn" class="btn-add-large" disabled>+ DODAJ (ENTER)</button>
+        </div>
+
+    </div>
+
+    <div class="pos-cart">
+        <div class="cart-header">
+            <h3>🛒 Koszyk</h3>
+            <button id="clear-cart-btn" class="text-danger">Wyczyść</button>
+        </div>
+
+        <div class="cart-items" id="cart-list">
+            <div class="empty-cart">Koszyk jest pusty</div>
+        </div>
+
+        <div class="discount-section">
+            <label>Kod rabatowy (opcjonalnie)</label>
+            <div class="discount-input-group">
+                <input type="text" id="promo-code" placeholder="Kod..." autocomplete="off">
+                <button id="apply-promo-btn">Zastosuj</button>
+            </div>
+            <div id="promo-status" class="promo-status"></div>
+        </div>
+
+        <div class="cart-footer">
+            <div class="total-row">
+                <span>SUMA:</span>
+                <span id="cart-total">0.00 PLN</span>
+            </div>
+            
+            <form method="post" id="pos-form">
+                {% csrf_token %}
+                <input type="hidden" name="cart_data" id="cart-data-input">
+                <input type="hidden" name="client_email" id="client-email-hidden">
+                <input type="hidden" name="payment_method" id="payment-method-hidden" value="cash">
+                
+                <button type="button" id="finalize-btn" class="btn-checkout">
+                    ZATWIERDŹ (F10)
+                </button>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<div id="payment-modal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>💰 Finalizacja Transakcji</h2>
+        </div>
+        <div class="modal-body">
+            <p style="font-size: 14px; color: #666; margin-bottom: 5px;">Kwota do pobrania od klienta:</p>
+            <div id="modal-total-display" class="modal-total">0.00 PLN</div>
+            
+            <p style="margin-top: 20px; font-weight: bold;">Wybierz metodę płatności:</p>
+            <div class="payment-methods">
+                <button type="button" class="pm-btn selected" onclick="selectPaymentMethod('cash', this)">
+                    💵 Gotówka
+                </button>
+                <button type="button" class="pm-btn" onclick="selectPaymentMethod('card', this)">
+                    💳 Karta
+                </button>
+                <button type="button" class="pm-btn" onclick="selectPaymentMethod('blik', this)">
+                    📱 BLIK
+                </button>
+            </div>
+
+            <div class="modal-check">
+                <label>
+                    <input type="checkbox" id="payment-confirmed-checkbox"> 
+                    <strong>Potwierdzam:</strong> Klient dokonał płatności.
+                </label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-modal-cancel" id="btn-cancel-modal">Anuluj</button>
+            <button class="btn-modal-confirm" id="btn-confirm-transaction" disabled>
+                ✅ Zaksięguj i Drukuj Bilet
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Zabezpieczenie danych wejściowych z Django
+    const PRICES = JSON.parse('{{ prices_json|escapejs }}' || '[]');
+    const PROMOS = JSON.parse('{{ promos_json|escapejs }}' || '[]');
+    const HOLIDAYS = JSON.parse('{{ holidays_json|escapejs }}' || '[]');
+    const CLOSING_HOUR = "{{ closing_hour|default:'22:00' }}";
+
+    console.log("POS Init -> Ceny:", PRICES.length, "Promocje:", PROMOS.length);
+
+    // Funkcja globalna do wyboru metody płatności (dostępna dla HTML onclick)
+    function selectPaymentMethod(method, btn) {
+        document.getElementById('payment-method-hidden').value = method;
+        document.querySelectorAll('.pm-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+    }
+</script>
+
+<script src="{% static 'core/js/pos.js' %}"></script>
+
+<style>
+    /* Style POS (Główne) */
+    .pos-container { display: flex; gap: 20px; height: calc(100vh - 100px); max-width: 1400px; margin: 0 auto; margin-top: -20px; }
+    .pos-selection { flex: 2; background: white; border-radius: 12px; padding: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); overflow-y: auto; display: flex; flex-direction: column; }
+    .pos-row { display: flex; gap: 20px; margin-bottom: 20px; }
+    .input-group { flex: 1; }
+    .input-group label { display: block; font-size: 12px; font-weight: bold; color: #666; margin-bottom: 5px; }
+    .pos-input { width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 6px; font-size: 16px; font-weight: bold; }
+    .pos-section-title { font-size: 12px; font-weight: 800; color: var(--c-highlight-mid); margin: 20px 0 10px 0; letter-spacing: 1px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+    .pos-grid-zones { display: flex; gap: 15px; margin-bottom: 10px; }
+    .pos-btn-zone { flex: 1; padding: 25px 10px; font-size: 18px; font-weight: bold; background: #f8f9fa; border: 2px solid #e9ecef; border-radius: 10px; cursor: pointer; transition: 0.1s; }
+    .pos-btn-zone:hover { background: #e3f2fd; }
+    .pos-btn-zone.selected { background: var(--c-highlight-dark); color: white; border-color: var(--c-highlight-dark); }
+    .pos-grid-pills { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+    .pos-btn-pill { padding: 15px; font-weight: 600; text-align: center; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; background: white; }
+    .pos-btn-pill:hover { background: #f1f1f1; }
+    .pos-btn-pill.selected { background: var(--c-highlight-mid); color: white; border-color: var(--c-highlight-mid); }
+    .pos-add-area { margin-top: auto; padding-top: 20px; border-top: 2px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+    .price-preview { font-size: 24px; font-weight: bold; color: var(--c-text-main); }
+    .price-preview span { color: var(--s-green); font-size: 32px; }
+    .btn-add-large { background: var(--c-highlight-dark); color: white; border: none; padding: 15px 40px; font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer; }
+    .btn-add-large:disabled { background: #ccc; cursor: not-allowed; }
+    
+    /* Prawy Panel */
+    .pos-cart { flex: 1; background: white; border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 5px 20px rgba(0,0,0,0.05); border: 1px solid #eee; }
+    .cart-header { padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+    .text-danger { color: #dc3545; background: none; border: none; font-weight: bold; cursor: pointer; }
+    .cart-items { flex: 1; overflow-y: auto; padding: 15px; background: #fafafa; }
+    .cart-item-pos { background: white; padding: 12px; border: 1px solid #eee; border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .item-info { font-size: 14px; line-height: 1.4; }
+    .item-info b { display: block; color: var(--c-text-main); }
+    .item-price { font-weight: bold; font-size: 16px; text-align: right; }
+    .btn-del { color: #dc3545; cursor: pointer; margin-left: 10px; font-weight: bold; padding: 5px; }
+    
+    .discount-section { padding: 15px; background: #fff3cd; border-top: 1px solid #ffeeba; border-bottom: 1px solid #ffeeba; }
+    .discount-input-group { display: flex; gap: 5px; margin-top: 5px; }
+    .discount-input-group input { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+    .discount-input-group button { padding: 8px 15px; background: #856404; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    .promo-status { font-size: 12px; margin-top: 5px; font-weight: bold; }
+    .promo-status.success { color: green; }
+    .promo-status.error { color: red; }
+    
+    .cart-footer { padding: 20px; background: #333; color: white; border-radius: 0 0 12px 12px; }
+    .total-row { display: flex; justify-content: space-between; font-size: 24px; font-weight: 800; margin-bottom: 15px; }
+    .btn-checkout { width: 100%; background: var(--s-green); color: white; border: none; padding: 15px; font-size: 20px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+    .btn-checkout:hover { background: #4cae4c; }
+    .empty-cart, .empty-state { color: #999; font-style: italic; padding: 10px; text-align: center; }
+
+    /* --- NOWE STYLE DLA MODALA --- */
+    .modal-overlay { 
+        display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+        background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center; 
+    }
+    .modal-content { 
+        background: white; width: 500px; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); 
+        overflow: hidden; animation: slideDown 0.3s ease; display: flex; flex-direction: column;
+    }
+    .modal-header { background: #f8f9fa; padding: 20px; border-bottom: 1px solid #eee; text-align: center; }
+    .modal-header h2 { margin: 0; font-size: 22px; color: #333; }
+    .modal-body { padding: 30px; text-align: center; }
+    .modal-total { font-size: 48px; font-weight: 800; color: var(--s-green); margin: 10px 0 30px 0; letter-spacing: -1px; }
+    
+    .payment-methods { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+    .pm-btn { 
+        flex: 1; padding: 20px 10px; border: 2px solid #eee; background: white; 
+        border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.2s; 
+    }
+    .pm-btn:hover { background: #f9f9f9; border-color: #ddd; }
+    .pm-btn.selected { border-color: #007bff; background: #e3f2fd; color: #007bff; box-shadow: 0 4px 10px rgba(0, 123, 255, 0.1); }
+
+    .modal-check { margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; text-align: left; font-size: 15px; background: #fff3cd; padding: 15px; border-radius: 6px; border: 1px solid #ffeeba; }
+    .modal-check label { cursor: pointer; display: flex; align-items: center; gap: 10px; color: #856404; }
+    .modal-check input { width: 20px; height: 20px; cursor: pointer; }
+
+    .modal-footer { padding: 20px; background: #f8f9fa; display: flex; gap: 15px; }
+    .btn-modal-cancel { flex: 1; padding: 15px; border: 2px solid #ddd; background: white; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 16px; color: #666; }
+    .btn-modal-cancel:hover { background: #eee; }
+    .btn-modal-confirm { flex: 2; padding: 15px; border: none; background: #28a745; color: white; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 16px; transition: 0.2s; }
+    .btn-modal-confirm:hover { background: #218838; }
+    .btn-modal-confirm:disabled { background: #ccc; cursor: not-allowed; opacity: 0.7; }
+
+    @keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+</style>
+
+{% endblock %}

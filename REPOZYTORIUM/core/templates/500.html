@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}500 - Awaria Techniczna{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'core/css/errors.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="error-container">
+    <div class="error-code">500</div>
+    <div class="error-title">Przeciek w serwerowni!</div>
+    
+    <div class="error-message">
+        Nasi wirtualni hydraulicy i ratownicy już pracują nad usunięciem usterki.<br>
+        Przepraszamy za utrudnienia. Spróbuj odświeżyć stronę za chwilę.
+    </div>
+
+    <div class="error-actions">
+        <a href="{% url 'home' %}" class="btn-home">🏠 Wróć do bezpiecznej przystani</a>
+        <a href="mailto:support@aquapark.local" class="btn-contact">📧 Zgłoś problem</a>
+    </div>
+</div>
+{% endblock %}

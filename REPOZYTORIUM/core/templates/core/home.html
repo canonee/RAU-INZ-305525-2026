@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Strona Główna - Aquapark{% endblock %}
+
+{% block content %}
+
+<div class="hero-banner">
+    <div class="hero-overlay">
+        <h1 class="hero-title">Wskocz do świata relaksu!</h1>
+        <p class="hero-subtitle">Najnowocześniejszy park wodny w Twoim mieście.</p>
+        <div style="margin-top: 30px;">
+            <a href="{% url 'buy_tickets' %}" class="btn-primary" style="font-size: 18px; padding: 15px 40px; background-color: white; color: var(--c-highlight-dark);">Zarezerwuj Wizytę</a>
+        </div>
+    </div>
+</div>
+
+<div class="content-section">
+    
+    <div class="info-grid">
+        <div class="info-box">
+            <span class="info-icon">🕒</span>
+            <div class="info-label">Godziny Otwarcia (Dziś)</div>
+            <div class="info-value">08:00 - 22:00</div>
+        </div>
+        <div class="info-box">
+            <span class="info-icon">🌡️</span>
+            <div class="info-label">Temperatura Wody</div>
+            <div class="info-value">{{ water_temp }}</div>
+        </div>
+        <div class="info-box">
+            <span class="info-icon">🌬️</span>
+            <div class="info-label">Temperatura Powietrza</div>
+            <div class="info-value">{{ air_temp }}</div>
+        </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 30px;">
+        <div>
+            <h2 style="font-size: 32px; color: var(--c-text-main); margin: 0;">Co słychać w wodzie?</h2>
+            <p style="color: var(--c-text-secondary); margin: 5px 0 0 0;">Najnowsze wydarzenia i informacje.</p>
+        </div>
+        <a href="{% url 'news_list' %}" style="color: var(--c-highlight-dark); font-weight: bold;">Zobacz wszystkie &rarr;</a>
+    </div>
+
+    {% if latest_news %}
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px;">
+        {% for news in latest_news %}
+        <a href="{% url 'news_detail' news.id %}" class="info-card" style="padding: 0; overflow: hidden; display: block; text-decoration: none; color: inherit;">
+            <div style="height: 200px; background-color: #eee; position: relative;">
+                {% if news.thumbnail %}
+                    <img src="{{ news.thumbnail.url }}" alt="{{ news.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                {% else %}
+                    <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#aaa; font-size:40px;">📷</div>
+                {% endif %}
+                <div style="position: absolute; top: 15px; left: 15px; background: var(--c-white); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; color: var(--c-highlight-dark);">
+                    NEWS
+                </div>
+            </div>
+            <div style="padding: 25px;">
+                <div style="font-size: 12px; color: var(--c-text-secondary); margin-bottom: 10px;">
+                    📅 {{ news.created_at|date:"d.m.Y" }}
+                </div>
+                <h3 style="margin: 0 0 10px 0; font-size: 20px; color: var(--c-text-main);">{{ news.title|truncatechars:40 }}</h3>
+                <p style="color: var(--c-text-secondary); font-size: 14px; line-height: 1.5;">
+                    {{ news.content|striptags|truncatechars:80 }}
+                </p>
+                <span style="color: var(--c-highlight-dark); font-weight: bold; font-size: 14px; margin-top: 10px; display: inline-block;">Czytaj więcej &rarr;</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+        <div style="text-align: center; padding: 40px; color: var(--c-text-secondary);">Brak aktualności.</div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Logowanie - Aquapark System{% endblock %}
+
+{% block content %}
+
+<div class="auth-wrapper">
+    
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2>Witaj ponownie! 👋</h2>
+            <p>Zaloguj się, aby zarządzać biletami.</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Adres e-mail</label>
+                <input type="email" name="username" class="form-control" placeholder="np. jan@kowalski.pl" required>
+            </div>
+
+            <div class="form-group">
+                <label>Hasło</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            <div style="text-align: right; margin-bottom: 25px;">
+                <a href="{% url 'forgot_password' %}" class="link-small">Nie pamiętasz hasła?</a>
+            </div>
+
+            <button type="submit" class="btn-primary btn-block">Zaloguj się</button>
+        </form>
+
+        <div class="auth-footer">
+            Nie masz jeszcze konta? <a href="{% url 'register' %}">Zarejestruj się</a>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .auth-wrapper {
+        min-height: 80vh; /* Żeby wycentrować w pionie */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at center, #f0f8ff 0%, #ffffff 70%);
+        padding: 40px 20px;
+    }
+
+    .auth-card {
+        background: white;
+        width: 100%;
+        max-width: 450px;
+        padding: 50px;
+        border-radius: 20px;
+        box-shadow: 0 20px 50px rgba(0, 136, 221, 0.1);
+        border: 1px solid #f0f0f0;
+    }
+
+    .auth-header { text-align: center; margin-bottom: 30px; }
+    .auth-header h2 { font-size: 28px; margin: 0 0 10px 0; color: var(--c-text-main); }
+    .auth-header p { color: var(--c-text-secondary); margin: 0; }
+
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--c-text-main); }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border-radius: 8px;
+        border: 2px solid #eef0f2;
+        background: #f9fbfc;
+        font-size: 16px;
+        transition: 0.3s;
+        box-sizing: border-box; /* Ważne! */
+    }
+    .form-control:focus {
+        border-color: var(--c-highlight-mid);
+        background: white;
+        outline: none;
+    }
+
+    .link-small { color: var(--c-text-secondary); font-size: 13px; text-decoration: none; }
+    .link-small:hover { color: var(--c-highlight-dark); text-decoration: underline; }
+
+    .btn-block { width: 100%; text-align: center; cursor: pointer; border: none; font-size: 16px; }
+
+    .auth-footer { text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #f0f0f0; font-size: 14px; color: var(--c-text-secondary); }
+    .auth-footer a { color: var(--c-highlight-dark); font-weight: bold; }
+
+    .alert { padding: 10px; border-radius: 6px; font-size: 14px; margin-bottom: 20px; text-align: center; }
+    .alert.error { background: #fee2e2; color: #b91c1c; }
+    .alert.success { background: #dcfce7; color: #15803d; }
+</style>
+
+{% endblock %}

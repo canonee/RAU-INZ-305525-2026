@@ -1,0 +1,95 @@
+/* core/static/core/css/newsletter.css */
+
+.newsletter-section-wrapper {
+    width: 100%;
+    max-width: 1920px;
+    margin: 0 auto;
+    padding: 0 20px; /* Margines bezpieczeństwa dla małych ekranów */
+    box-sizing: border-box;
+}
+
+.newsletter-box {
+    background-color: #aaeeff;
+    color: #0088cc;
+    max-width: 1000px;
+    width: 100%;
+    margin: 40px auto 60px auto; /* Odstęp od góry i od stopki */
+    padding: 40px;
+    border-radius: 30px; /* Mocne zaokrąglenie */
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0, 136, 204, 0.15); /* Miękki cień w kolorze brandu */
+    position: relative;
+    overflow: hidden;
+}
+
+.newsletter-box h2 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.newsletter-box p {
+    font-size: 16px;
+    margin-bottom: 30px;
+    color: #006699; /* Nieco ciemniejszy odcień dla czytelności tekstu */
+    line-height: 1.5;
+}
+
+/* Formularz */
+.newsletter-form {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap; /* Na telefonach elementy spadną pod siebie */
+}
+
+.newsletter-input {
+    flex: 1;
+    max-width: 400px;
+    padding: 15px 25px;
+    border-radius: 50px; /* Kształt pigułki */
+    border: 2px solid transparent;
+    background-color: #ffffff;
+    font-size: 16px;
+    color: #333;
+    outline: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.newsletter-input:focus {
+    border-color: #0088cc;
+    box-shadow: 0 0 0 4px rgba(0, 136, 204, 0.2);
+}
+
+.newsletter-btn {
+    padding: 15px 40px;
+    border-radius: 50px; /* Kształt pigułki */
+    border: none;
+    background-color: #0088cc; /* Spójny z kolorem tekstu i stopką */
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0, 136, 204, 0.3);
+}
+
+.newsletter-btn:hover {
+    background-color: #006699; /* Ciemniejszy niebieski przy najechaniu */
+    transform: translateY(-2px); /* Lekkie uniesienie */
+    box-shadow: 0 6px 15px rgba(0, 136, 204, 0.4);
+}
+
+/* Responsywność */
+@media (max-width: 600px) {
+    .newsletter-form {
+        flex-direction: column;
+    }
+    .newsletter-input, .newsletter-btn {
+        width: 100%;
+        max-width: 100%;
+    }
+}

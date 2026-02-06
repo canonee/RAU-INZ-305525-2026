@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block title %}FAQ - Pytania i Odpowiedzi{% endblock %}
+
+{% block content %}
+
+<div class="content-section" style="max-width: 1000px;"> 
+    <div style="text-align: center; margin-bottom: 60px;">
+        <span class="badge bg-blue" style="font-size: 14px; padding: 8px 15px;">Pomoc</span>
+        <h1 style="font-size: 42px; margin: 15px 0; color: var(--c-text-main);">Najczęściej Zadawane Pytania</h1>
+        <p style="color: var(--c-text-secondary); font-size: 18px;">Znajdź szybką odpowiedź na swoje pytanie.</p>
+    </div>
+
+    <div class="faq-container">
+        
+        <h3 style="color: var(--c-highlight-mid); margin-top: 30px;">🏠 Informacje Ogólne i Bilety</h3>
+
+        <details class="faq-item">
+            <summary>W jakich godzinach otwarty jest Aquapark?</summary>
+            <div class="faq-answer">
+                Jesteśmy otwarci codziennie od 8:00 do 22:00. Strefa Saunarium jest czynna od godziny 16:00 w dni powszednie oraz od 10:00 w weekendy i święta.
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary>Jak mogę zakupić bilet?</summary>
+            <div class="faq-answer">
+                Bilety można zakupić bezpośrednio w kasach w obiekcie lub online poprzez naszą stronę internetową (zakładka "Kup Bilet"). Kupując online, omijasz kolejki!
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary>Czy honorujecie karty MultiSport i inne systemy benefitowe?</summary>
+            <div class="faq-answer">
+                Tak, honorujemy karty MultiSport, FitProfit oraz Medicover Sport. Karta upoważnia zazwyczaj do 60-minutowego pobytu w strefie basenowej. Posiadacz karty musi posiadać dokument tożsamości. Dopłata za przekroczenie czasu naliczana jest zgodnie z cennikiem.
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary>Czy muszę drukować bilet kupiony online?</summary>
+            <div class="faq-answer">
+                Nie, wystarczy okazać kod QR biletu na ekranie smartfona przy bramce wejściowej lub w kasie.
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary>Czy są zniżki dla grup zorganizowanych?</summary>
+            <div class="faq-answer">
+                Tak, dla grup powyżej 15 osób oferujemy specjalne ceny. Prosimy o wcześniejszy kontakt mailowy w celu dokonania rezerwacji grupowej.
+            </div>
+        </details>
+
+        <h3 style="color: var(--c-highlight-mid); margin-top: 30px;">⏱️ Czas pobytu i Rozliczenia</h3>
+
+        <details class="faq-item">
+            <summary>Czy jest doliczany dodatkowy czas na przebranie się?</summary>
+            <div class="faq-answer">
+                <strong>Nie.</strong> Czas pobytu liczony jest od momentu przejścia przez bramkę wejściową (odbicie zegarka) do momentu wyjścia przez bramkę końcową. Prosimy o uwzględnienie czasu na przebranie się i suszenie w ramach wykupionego biletu (np. 1h, 2h).
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary>Co się stanie, jeśli przekroczę wykupiony czas?</summary>
+            <div class="faq-answer">
+                W przypadku przekroczenia czasu naliczana jest automatyczna dopłata w wysokości 1,00 zł za każdą rozpoczętą minutę. Dopłatę należy uregulować w kasie lub w automacie przy wyjściu.
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary>Czy niewykorzystany czas z biletu przechodzi na kolejną wizytę?</summary>
+            <div class="faq-answer">
+                Nie, niewykorzystany czas przepada po wyjściu z obiektu i nie podlega zwrotowi.
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary>Co zrobić w przypadku zgubienia paska (transpondera)?</summary>
+            <div class="faq-answer">
+                Fakt zgubienia paska należy niezwłocznie zgłosić obsłudze. Opłata za zgubienie paska wynosi 100 zł + koszt pobytu wyliczony przez system.
+            </div>
+        </details>
+
+        <h3 style="color: var(--c-highlight-mid); margin-top: 30px;">🩳 Zasady, Higiena i Ubiór</h3>
+
+        <details class="faq-item">
+            <summary>Co muszę zabrać ze sobą?</summary>
+            <div class="faq-answer">
+                Strój kąpielowy, klapki (obowiązkowe w strefie pryszniców i szatni), ręcznik oraz przybory toaletowe.
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary>Czy czepek jest obowiązkowy?</summary>
+            <div class="faq-answer">
+                Czepek jest obowiązkowy wyłącznie na basenie sportowym. W strefie rekreacyjnej, na zjeżdżalniach i w jacuzzi czepki nie są wymagane (choć zalecane dla osób z długimi włosami).
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary>Czy można pływać w luźnych szortach (bermudach)?</summary>
+            <div class="faq-answer">
+                Dopuszczamy szorty kąpielowe, pod warunkiem, że nie posiadają one metalowych elementów (zamków, guzików), które mogłyby uszkodzić zjeżdżalnie, oraz nie mają kieszeni (lub kieszenie są zaszyte/puste). Preferujemy przylegający strój kąpielowy.
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary>Czy w strefie Saun trzeba być nago?</summary>
+            <div class="faq-answer">
+                Tak, nasze Saunarium jest strefą beztekstylną (tzw. poprawne saunowanie). Wchodzimy do saun owinięci w ręcznik, a stroje kąpielowe zostawiamy w szatni lub na wieszaku przed strefą. Stroje kąpielowe w wysokiej temperaturze mogą powodować odparzenia i wydzielać szkodliwe substancje.
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary>Czy małe dzieci muszą mieć specjalne pieluszki?</summary>
+            <div class="faq-answer">
+                Tak, dzieci korzystające z pieluch muszą bezwzględnie posiadać specjalne pieluszki do pływania (tzw. swimmersy). Zwykłe pieluchy nie są dozwolone. Pieluszki do pływania można kupić w naszym sklepiku przy kasach.
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary>Od jakiego wieku dzieci mogą wejść same?</summary>
+            <div class="faq-answer">
+                Dzieci do lat 13 mogą przebywać na terenie obiektu wyłącznie pod opieką osoby dorosłej. Młodzież powyżej 13. roku życia może wejść samodzielnie za okazaniem legitymacji szkolnej.
+            </div>
+        </details>
+
+        <h3 style="color: var(--c-highlight-mid); margin-top: 30px;">🍟 Udogodnienia i Inne</h3>
+
+        <details class="faq-item">
+            <summary>Czy na terenie obiektu są suszarki do włosów?</summary>
+            <div class="faq-answer">
+                Tak, w strefie przebieralni dostępne są bezpłatne suszarki do włosów. Można również zabrać własną suszarkę (dostępne są gniazdka w wyznaczonych strefach).
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary>Czy można wypożyczyć ręcznik lub szlafrok?</summary>
+            <div class="faq-answer">
+                Tak, w kasie głównej istnieje możliwość odpłatnego wypożyczenia ręcznika (15 zł) lub szlafroka (25 zł). Wymagana jest kaucja zwrotna.
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary>Czy obiekt jest przystosowany dla niepełnosprawnych?</summary>
+            <div class="faq-answer">
+                Tak, posiadamy windy, dedykowane szatnie, toalety oraz specjalny podnośnik basenowy ułatwiający wejście do wody. Nasi ratownicy chętnie służą pomocą.
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary>Czy można wnosić własne jedzenie i napoje?</summary>
+            <div class="faq-answer">
+                Wnoszenie własnego jedzenia i napojów (szczególnie w szklanych opakowaniach) na halę basenową jest zabronione. Zachęcamy do skorzystania z naszej restauracji w strefie suchej lub baru w strefie mokrej. Wodę w plastikowej butelce można wnieść.
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary>Jaka jest temperatura wody?</summary>
+            <div class="faq-answer">
+                Basen sportowy: 26-28°C.<br>
+                Basen rekreacyjny: 29-30°C.<br>
+                Brodzik dla dzieci: 32-33°C.<br>
+                Jacuzzi: 34-36°C.
+            </div>
+        </details>
+
+        <details class="faq-item">
+            <summary>Czy szafki są zamykane na kłódkę?</summary>
+            <div class="faq-answer">
+                Nie, szafki w szatniach zamykane i otwierane są elektronicznie za pomocą paska (transpondera), który otrzymują Państwo przy wejściu. Należy zapamiętać numer szafki.
+            </div>
+        </details>
+
+    </div>
+    
+    <div style="margin-top: 60px; text-align: center; background: #f0f8ff; padding: 40px; border-radius: 12px;">
+        <h3 style="margin-top: 0; color: var(--c-highlight-mid);">Nie znalazłeś odpowiedzi?</h3>
+        <p style="color: var(--c-text-secondary);">Skontaktuj się z nami bezpośrednio.</p>
+        <div style="margin-top: 20px;">
+            <a href="mailto:kontakt@aquapark.local" class="btn-primary">Napisz do nas</a>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .faq-container { display: flex; flex-direction: column; gap: 15px; }
+
+    .faq-item {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        overflow: hidden;
+        border: 1px solid #f0f0f0;
+        transition: all 0.3s;
+    }
+
+    .faq-item[open] {
+        border-color: var(--c-highlight-mid);
+        box-shadow: 0 8px 20px rgba(0, 136, 221, 0.15);
+    }
+
+    summary {
+        padding: 25px;
+        font-weight: 600;
+        font-size: 18px;
+        color: var(--c-text-main);
+        cursor: pointer;
+        position: relative;
+        list-style: none; /* Ukrywa domyślny trójkąt */
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    /* Ikona Plusa/Minusa robiona w CSS */
+    summary::after {
+        content: '+';
+        font-size: 24px;
+        color: var(--c-highlight-mid);
+        font-weight: bold;
+        transition: transform 0.3s;
+    }
+    
+    details[open] summary::after {
+        content: '−'; /* To jest minus typograficzny, nie myślnik */
+        color: var(--c-highlight-dark);
+        transform: rotate(180deg);
+    }
+    
+    /* Ukrycie domyślnego markera dla Chrome/Safari */
+    summary::-webkit-details-marker { display: none; }
+
+    .faq-answer {
+        padding: 0 25px 30px 25px;
+        color: var(--c-text-secondary);
+        line-height: 1.6;
+        border-top: 1px solid #f0f0f0;
+        background-color: #fcfcfc;
+    }
+</style>
+
+{% endblock %}
